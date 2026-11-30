@@ -117,21 +117,22 @@ class Voice:
         (self.dir / "said").mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
 
-    def _piece_path(self, p):
-        return self.dir / "pieces" / f"{slug(p)}.wav"
+    def _piece_path(self, p, speed=SPEED):
+        # Another speed (CompetitiveShooter.org's training cues, `piece --speed`) is cached apart.
+        return self.dir / "pieces" / (f"{slug(p)}.wav" if speed == SPEED else f"{slug(p)}@{speed:g}.wav")
 
     def _write(self, path, audio):
         tmp = path.with_name(path.stem + f".{os.getpid()}.partial.wav")
         self.sf.write(tmp, audio, self.rate)
         os.replace(tmp, path)                  # never a half-written file in the cache
 
-    def piece(self, p):
+    def piece(self, p, speed=SPEED):
         """One piece's audio, rendered and cached on first use."""
-        path = self._piece_path(p)
+        path = self._piece_path(p, speed)
         if not path.exists():
             with self.lock:
                 if not path.exists():
-                    audio, rate = self.kokoro.create(p + ".", voice=self.voice, speed=SPEED,
+                    audio, rate = self.kokoro.create(p + ".", voice=self.voice, speed=speed,
                                                      lang=voicelines.lang(self.voice))
                     self.rate = rate
                     self._write(path, self._trim(audio))
@@ -246,6 +247,7 @@ def main():
     p.add_argument("command", choices=["serve", "prewarm", "export", "sample", "samples", "say", "piece", "list"])
     p.add_argument("text", nargs="?")
     p.add_argument("--voice", default=voicelines.DEFAULT_VOICE)
+    p.add_argument("--speed", type=float, default=SPEED, help="piece: how fast (Kokoro's speed; the announcer's is SPEED)")
     p.add_argument("--all", action="store_true", help="export: every voice")
     p.add_argument("--chatty", action="store_true", help="export: chatty mode's pieces too (chatty.txt)")
     p.add_argument("--personality", default=None, help="export: a personality's pieces too (personality-ID.txt)")
@@ -292,8 +294,8 @@ def main():
         v, piece = Voice(a.voice), voicelines.piece(a.text or "")
         if not piece:
             raise SystemExit("piece: no text")
-        v.piece(piece)
-        print(v._piece_path(piece))
+        v.piece(piece, a.speed)
+        print(v._piece_path(piece, a.speed))
     elif a.command == "say":
         import subprocess
         subprocess.run(["afplay", str(Voice(a.voice).render(a.text or "ready"))])

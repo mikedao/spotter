@@ -157,6 +157,7 @@ brew install python@3.13 && voice/setup.sh
 # (web/public/voice-pieces/af_nicole, list in personality-katey.txt); after a bank edit:
 #  (cd ../web && bin/rails voices:personality_list ID=katey)
 #  voice/.venv/bin/python voice/speak.py export --personality katey --voice af_nicole   # only new pieces render
+#  voice/.venv/bin/python voice/speak.py piece --voice af_heart --speed 0.8 "ready"   # CompetitiveShooter.org's training cues (its bin/export-voice-cues): another speed is cached apart, as <slug>@0.8.wav
 
 # web: Ruby 4.0.9 (rbenv; web/.ruby-version), SQLite
 cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 485 examples, 0 failures
