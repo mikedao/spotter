@@ -35,9 +35,10 @@
 
   <%= render(CardComponent.new(title: "CompetitiveShooter.org", id: "competitive_shooter")) do %>
     <p class="text-sm text-gray-600 dark:text-gray-300">
-      Share a finished session (or a day of training, from the journal) to your feed on CompetitiveShooter.org, as pictures.
-      Make an API key on their site under Profile → API keys, and paste it here. Posts say "via Spotter";
-      revoking the key there stops Spotter posting.
+      Your training plan lives on CompetitiveShooter.org: Spotter shows today's air pistol work on Practice and sends each session's
+      shots back to it. You can also share a finished session (or a day of training, from the journal) to your feed there, as pictures.
+      Make an API key on their site under Profile → API keys with both boxes ticked ("Post to the feed" and "Read your training plan
+      and send air scores"), and paste it here. Posts say "via Spotter"; revoking the key there stops Spotter at once.
     </p>
     <% if Current.user.cso_connected? %>
       <p class="mt-3 text-sm">Key saved: <span class="font-mono"><%= Current.user.cso_key_hint %></span></p>

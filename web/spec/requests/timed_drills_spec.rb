@@ -35,32 +35,10 @@ RSpec.describe "Timed fire" do
     expect(CGI.unescapeHTML(response.body)).to include("No strings to save")
   end
 
-  describe "from the plan" do
-    before { user.create_plan_enrollment!(started_on: Time.zone.today) }
-
-    it "offers the timer on the day's timed block, and marks it done" do
-      get plan_workout_path(1, 2)
-      body = CGI.unescapeHTML(response.body)
-      expect(body).to include("Start the timer: 4 × 5 in 20 s")
-      expect(body).to include(new_timed_drill_path(strings: 4, seconds: 20, plan_day: "1-2"))
-      expect(body).not_to include("✓ done")
-
-      post timed_drills_path, params: { timed_drill: result, plan_day: "1-2" }
-      expect(response).to redirect_to(plan_workout_path(1, 2))
-      get plan_workout_path(1, 2)
-      expect(CGI.unescapeHTML(response.body)).to include("✓ done", "Do it again: 4 × 5 in 20 s", "Timed fire done for this day")
-    end
-
-    it "does not tick a run with fewer strings or more time" do
-      post timed_drills_path, params: { timed_drill: result.merge(strings: "2", strings_done: "2"), plan_day: "1-2" }
-      get plan_workout_path(1, 2)
-      expect(response.body).not_to include("✓ done")
-    end
-  end
-
-  it "ignores a plan day for someone not on the plan" do
+  it "ignores a plan day sent with a run" do
     post timed_drills_path, params: { timed_drill: result, plan_day: "1-2" }
-    expect(user.timed_drills.last.plan_ref).to be_nil
+    expect(response).to redirect_to(timed_drills_path)
+    expect(user.timed_drills.last.plan_week).to be_nil
   end
 
   describe "in the Journal" do

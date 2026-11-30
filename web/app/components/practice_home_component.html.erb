@@ -2,36 +2,8 @@
   <h2 id="today-heading" class="mb-3 text-lg font-semibold">What are we doing today?</h2>
 
   <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <%# Today's plan day: the first choice, full width, when there is one. %>
-    <% if home.enrollment %>
-      <% day = home.plan_day %>
-      <% if day %>
-        <%= link_to helpers.plan_workout_path(day.week, day.day), id: "plan-today",
-              class: class_names(TILE, home.plan_day_done? ? PLAIN : HERO, "sm:col-span-2 lg:col-span-3") do %>
-          <span class="<%= KICKER %> <%= home.plan_day_done? ? 'text-blue-700 dark:text-blue-300' : 'text-blue-100' %>">
-            Today's training · Week <%= day.week %> · Day <%= day.day %> · <%= day.phase.name %><% if helpers.plan_minutes(day) %> · <%= helpers.plan_minutes(day) %><% end %>
-          </span>
-          <span class="mt-1 text-2xl font-semibold"><%= day.title %><% if home.plan_day_done? %> <span class="text-green-700 dark:text-green-300">✓ done</span><% end %></span>
-          <span class="mt-1 <%= home.plan_day_done? ? 'text-gray-600 dark:text-gray-300' : 'text-blue-50' %>"><%= day.focus %></span>
-          <span class="mt-auto pt-3 font-medium"><%= home.plan_day_done? ? "Review the day →" : "Open today's workout →" %></span>
-        <% end %>
-      <% else %>
-        <%= link_to helpers.training_plan_path, id: "plan-today", class: class_names(TILE, PLAIN, "sm:col-span-2 lg:col-span-3") do %>
-          <span class="<%= KICKER %> text-blue-700 dark:text-blue-300">Today's training</span>
-          <% if home.enrollment.rest_today? %>
-            <span class="mt-1 text-2xl font-semibold">Rest day</span>
-            <span class="mt-1 text-gray-600 dark:text-gray-300">You added this one. The plan picks up tomorrow.</span>
-          <% elsif home.enrollment.starts_in.positive? %>
-            <span class="mt-1 text-2xl font-semibold">The plan starts <%= helpers.plan_date(home.enrollment.started_on) %></span>
-            <span class="mt-1 text-gray-600 dark:text-gray-300">In <%= helpers.pluralize(home.enrollment.starts_in, "day") %>.</span>
-          <% else %>
-            <span class="mt-1 text-2xl font-semibold">The 12 weeks are done</span>
-            <span class="mt-1 text-gray-600 dark:text-gray-300">See how it went.</span>
-          <% end %>
-          <span class="mt-auto pt-3 font-medium">Training plan →</span>
-        <% end %>
-      <% end %>
-    <% end %>
+    <%# Today's air pistol work from the plan on CompetitiveShooter.org, first and full width, once a key is in. %>
+    <%= render(SitePlanTodayComponent.new(plan: home.site_plan)) %>
 
     <%# Live fire: a new session, or back to the one running. One camera, one session at a time. %>
     <% if (live = home.live_session) %>
@@ -69,7 +41,7 @@
       <span class="<%= KICKER %> text-blue-700 dark:text-blue-300">Look ahead</span>
       <span class="mt-1 text-2xl font-semibold">Training plan</span>
       <span class="mt-1 text-gray-600 dark:text-gray-300">
-        <%= home.enrollment ? "The calendar: swap days around, or rest instead." : "Twelve weeks, an hour a day, followed from here." %>
+        Made on CompetitiveShooter.org; Spotter runs its air pistol work.
       </span>
     <% end %>
   </div>

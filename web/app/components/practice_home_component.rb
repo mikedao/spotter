@@ -1,6 +1,6 @@
 # The top of the Practice page (PracticeHome): a few numbers on how training
-# has been going, then BIG buttons for each kind of training - today's plan day
-# first when there is one - each saying when it was last done.
+# has been going, then BIG buttons for each kind of training - today's plan
+# work first when there is some - each saying when it was last done.
 class PracticeHomeComponent < ApplicationComponent
   # A whole tile is the link. Big enough to hit from the firing line.
   TILE = "group flex min-h-32 flex-col rounded-xl border p-5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600".freeze
@@ -14,12 +14,14 @@ class PracticeHomeComponent < ApplicationComponent
   private
     attr_reader :home
 
-    # One blue button at a time: today's plan day while it is still to do, else New session.
-    def shoot_first? = !(home.plan_day && !home.plan_day_done?)
+    # One blue button at a time: today's plan blocks while one is still to do, else New session.
+    def shoot_first?
+      !home.site_plan.connected? || home.site_plan.today&.runnable.to_a.none? { !it.done }
+    end
 
     # The summary row: [ label, value, note ].
     def stats
-      @stats ||= [ last_session_stat, pace_stat, week_stat, (plan_stat if home.enrollment) ].compact
+      @stats ||= [ last_session_stat, pace_stat, week_stat ]
     end
 
     def last_session_stat
@@ -48,10 +50,6 @@ class PracticeHomeComponent < ApplicationComponent
       else "not yet today"
       end
       [ "This week", "#{home.days_trained} of #{PracticeHome::WEEK}", "days trained · #{note}" ]
-    end
-
-    def plan_stat
-      [ "Training plan", "#{home.enrollment.done_count} of #{home.enrollment.workout_count}", "workouts done" ]
     end
 
     # "today", "yesterday", "Mon", "Nov 12".

@@ -1,7 +1,7 @@
 class PracticeSessionsController < ApplicationController
   RECENT_SESSIONS = 5   # Practice lists these; the rest open under "Show all"
 
-  before_action :set_session, only: %i[ show update diary plan_link stop start_match refind pause_scoring resume_scoring resume trigger destroy ]
+  before_action :set_session, only: %i[ show update diary site_link site_send stop start_match refind pause_scoring resume_scoring resume trigger destroy ]
 
   def index
     @sessions = Current.user.practice_sessions.newest_first.includes(:gun, :pellet, cards: :shots)
@@ -18,13 +18,13 @@ class PracticeSessionsController < ApplicationController
   # engine for it, once this user's checks have let go of the camera and mic.
   def create
     params = start_params
-    plan_ref = Current.user.setup_plan_block
-    logger.info "[setup] start: mode #{params[:mode].inspect}, plan block #{plan_ref.inspect}"
+    site_block = SitePlan::Block.from_stored(Current.user.setup_site_block)
+    logger.info "[setup] start: mode #{params[:mode].inspect}, site block #{site_block&.id.inspect}"
     # "What are you shooting?": the plan block ("plan"), practice ("") or a course. Picking
     # anything but the plan block starts an ordinary session, not counted for the plan.
     mode = params[:mode]
-    plan_ref = nil if mode && mode != "plan"
-    course = if mode == "plan" then TrainingPlan.find_block(plan_ref, enrollment: Current.user.plan_enrollment)&.block&.session&.course
+    site_block = nil if mode && mode != "plan"
+    course = if mode == "plan" then site_block&.course
     elsif mode then mode.presence
     else params[:course]
     end
@@ -34,8 +34,8 @@ class PracticeSessionsController < ApplicationController
                                   camera: params[:camera], mic: params[:mic], course:, gear:)
     group_of = params[:group_of].presence&.to_i
     session.update!(group_of:) if [ 0, 5, 10 ].include?(group_of)   # anything else: as before (the plan's, else the card)
-    link_to_plan(session, plan_ref)
-    Current.user.update!(setup_plan_block: nil)
+    session.update!(site_block_id: site_block.id, site_block: site_block.stored) if site_block
+    Current.user.update!(setup_site_block: nil)
     redirect_to practice_session_path(session)
   rescue EngineRunner::BadCamera => e
     redirect_to setup_start_path, alert: "#{e.message.upcase_first}."
@@ -47,19 +47,26 @@ class PracticeSessionsController < ApplicationController
     redirect_to setup_start_path, alert: e.record.errors.full_messages.to_sentence
   end
 
-  # Count a finished session that was not linked for one shooting block of the plan
-  # day it was shot on (PlanLinkComponent: the Start step lost the plan block).
-  def plan_link
-    enrollment = Current.user.plan_enrollment
-    week, day = enrollment&.position(@session.started_at.to_date)
-    ref = params[:block].to_s
-    found = TrainingPlan.find_block(ref, enrollment:) if week && ref.start_with?("#{week}-#{day}-")
-    if @session.live? || @session.plan_week || !found
+  # Count a finished, unlinked session for an air block of the plan on CompetitiveShooter.org,
+  # of the day it was shot (SitePlanLinkComponent); its shots are sent there at once.
+  def site_link
+    on = @session.started_at.in_time_zone.to_date
+    block = on >= Time.zone.today - SitePlan::LOOK_BACK && SitePlan.new(Current.user).day(on)&.runnable&.find { it.id == params[:block].to_i && it.course.to_s == @session.course.to_s }
+    if @session.live? || @session.site_linked? || @session.plan_week || !block
       return redirect_to(practice_session_path(@session), alert: "That can't be counted for the plan.", status: :see_other)
     end
 
-    enrollment.link_session!(@session, week:, day:, block: found.block.number)
-    redirect_to practice_session_path(@session), notice: "Counted for the plan: #{found.block.name}.", status: :see_other
+    @session.link_to_site_block!(block)
+    sent = SitePlanSender.new(@session).call   # the shooter is waiting on this page: not on a thread
+    redirect_to practice_session_path(@session), status: :see_other,
+                **(sent ? { notice: "Counted for the plan: #{block.name}." } : { alert: "Counted for #{block.name}, but not sent yet: #{@session.reload.site_send_error}" })
+  end
+
+  # "Send again": the shots to the plan's block, now, even if nothing changed.
+  def site_send
+    sent = SitePlanSender.new(@session).call(force: true)
+    message = sent ? { notice: "Sent to your plan." } : { alert: "Not sent: #{@session.reload.site_send_error || "nothing to send"}" }
+    redirect_to practice_session_path(@session), status: :see_other, **message
   end
 
   # The session's gun, pellets and gun adjustments - set at the start, changeable
@@ -160,12 +167,6 @@ class PracticeSessionsController < ApplicationController
   end
 
   private
-    # A session started from a training plan block belongs to it, and carries its exercise tags.
-    def link_to_plan(practice_session, plan_ref)
-      week, day, block = plan_ref.to_s.split("-").map(&:to_i)
-      Current.user.plan_enrollment&.link_session!(practice_session, week:, day:, block:) if TrainingPlan.find_block(plan_ref, enrollment: Current.user.plan_enrollment)
-    end
-
     def set_session
       @session = Current.user.practice_sessions.includes(cards: :shots).find(params[:id])
     end

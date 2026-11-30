@@ -5,10 +5,6 @@
 
 <p class="mb-1 text-sm">
   <%= link_to "← Slow dry fire", slow_drills_path, class: "text-blue-700 underline dark:text-blue-300" %>
-  <% if @plan_day %>
-    <% week, day = TrainingPlan.parse(@plan_day) %>
-    · <%= link_to "Week #{week} · Day #{day}", plan_workout_path(week, day), class: "text-blue-700 underline dark:text-blue-300" %>
-  <% end %>
 </p>
 <h1 class="text-2xl font-semibold">Slow dry fire</h1>
 <p class="mt-1 <%= muted %>">
@@ -57,6 +53,5 @@
     <%= hidden_field_tag "slow_drill[shots_fired]", 0, data: { slow_drill_target: "shotsFired" } %>
     <%= hidden_field_tag "slow_drill[let_downs]", 0, data: { slow_drill_target: "letDowns" } %>
     <%= hidden_field_tag "slow_drill[break_seconds]", 0, data: { slow_drill_target: "breakSeconds" } %>
-    <%= hidden_field_tag :plan_day, @plan_day if @plan_day %>
   <% end %>
 </div>

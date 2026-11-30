@@ -1,16 +1,13 @@
-# What the training plan set for this session: the block it was started for (Slow
-# groups, Called shots...), its instructions always in view on the session page -
-# a reminder while you shoot - and its cards, groups and tags one tap below. Static:
-# the live panels beside it keep the count.
+# What Spotter's old plan (training_plan.yml, taken out 2026-11-30) set for a session shot for
+# one of its blocks: the copy kept on the session (PracticeSession#old_plan_block), so its page
+# reads as it did. Sessions for the plan on CompetitiveShooter.org have SitePlanBlockComponent.
 class PlanBlockComponent < ApplicationComponent
-  def initialize(session:) = (@session, @found = session, session.plan_found)
+  def initialize(session:) = (@session, @block = session, session.old_plan_block)
 
-  def render? = @found.present?
+  def render? = @block.present?
 
   private
-    attr_reader :found
+    attr_reader :block
 
-    def block = found.block
-    def shots = block.shots
     def group_of = @session.group_of   # as chosen at Start, which may differ from the block
 end

@@ -1,0 +1,23 @@
+<%# The instructions are always in view (the shooter wants the reminder while shooting). %>
+<details class="group rounded-lg border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40" data-plan-block data-site-block="<%= block.id %>">
+  <summary class="flex min-h-11 cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2 select-none">
+    <span class="shrink-0 self-center rounded bg-blue-600 px-2 py-0.5 text-sm font-medium text-white">Plan</span>
+    <span class="min-w-0 font-semibold"><%= block.name %></span>
+    <span class="text-sm text-gray-600 dark:text-gray-300"><%= block.day_label %></span>
+    <% if block.shots %><span class="shrink-0 text-sm tabular-nums text-gray-700 dark:text-gray-200"><%= block.shots %> shots</span><% end %>
+    <span class="ml-auto shrink-0 text-sm text-gray-600 dark:text-gray-300"><span class="group-open:hidden">more ▾</span><span class="hidden group-open:inline">less ▴</span></span>
+    <span class="basis-full text-gray-800 dark:text-gray-100" data-plan-instructions><%= block.instructions %></span>
+    <% words, tone = status %>
+    <span class="basis-full text-sm font-medium <%= tone_class(tone) %>" data-site-status><%= words %></span>
+  </summary>
+  <div class="flex flex-wrap items-center gap-3 border-t border-blue-200 px-4 py-3 text-sm text-gray-700 dark:border-blue-900 dark:text-gray-200">
+    <span>
+      <% if block.course == "match" %>Match: the range officer runs the clock. <% end %>
+      Cards of <%= block.per_card %><% if session.group_of %>, measured in groups of <%= session.group_of %><% end %>.
+    </span>
+    <%= link_to "The whole day on CompetitiveShooter.org", block.day_url, class: "text-blue-700 underline dark:text-blue-300" %>
+    <% if send_again? %>
+      <%= render(ButtonComponent.new(href: helpers.site_send_practice_session_path(session), method: :post, variant: :secondary, size: :sm)) { "Send again" } %>
+    <% end %>
+  </div>
+</details>

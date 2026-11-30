@@ -20,7 +20,6 @@ class TimedDrill < ApplicationRecord
   validates :strings_done, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :performed_at, presence: true
   validate :strings_fit_the_drill
-  validate :plan_day_is_a_whole_day
 
   scope :newest_first, -> { order(performed_at: :desc, id: :desc) }
   scope :since, ->(days) { days ? where(performed_at: days.to_i.days.ago..) : all }
@@ -31,10 +30,7 @@ class TimedDrill < ApplicationRecord
 
   def finished? = strings_done >= strings
 
-  # Does this run do a plan block's timed drill (a TrainingPlan::TimedSpec)? Every
-  # string shot, at least as many, in the block's time or less.
-  def completes?(spec) = finished? && strings >= spec.strings && string_seconds <= spec.seconds
-
+  # Done for a day of Spotter's earlier plan (training_plan.yml, taken out 2026-11-30): kept as history.
   def plan_ref = ("#{plan_week}-#{plan_day}" if plan_week)
 
   def summary = "#{strings_done} of #{strings} strings of #{shots} in #{string_seconds} s"
@@ -43,11 +39,5 @@ class TimedDrill < ApplicationRecord
     def strings_fit_the_drill
       errors.add(:base, "No strings to save") if strings_done.zero?
       errors.add(:strings_done, "can't be more strings than the drill has") if strings_done > strings
-    end
-
-    def plan_day_is_a_whole_day
-      return if plan_week.nil? && plan_day.nil?
-
-      errors.add(:plan_day, "isn't a day of the plan") unless plan_week && plan_day && TrainingPlan.day(plan_week, plan_day)
     end
 end

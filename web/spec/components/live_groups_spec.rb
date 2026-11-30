@@ -8,8 +8,8 @@ RSpec.describe "Live 5-shot groups on one card", type: :component do
 
   let(:user) { create(:user) }
   let(:session) do
-    user.create_plan_enrollment!(started_on: Time.zone.today)
-    create(:practice_session, user:, plan_week: 1, plan_day: 1, plan_block: 2)   # "Slow groups": groups of 5
+    create(:practice_session, user:, plan_week: 1, plan_day: 1, plan_block: 2,   # the old plan's "Slow groups": groups of 5
+                              plan_copy: { "name" => "Slow groups", "group" => 5, "tags" => [ "Groups" ] })
   end
   let(:card) { create(:card, practice_session: session, number: 1) }
 
@@ -51,7 +51,7 @@ RSpec.describe "Live 5-shot groups on one card", type: :component do
   end
 
   it "keeps the plain card view for a session not shot in groups" do
-    session.update!(plan_week: nil, plan_day: nil, plan_block: nil)
+    session.update!(plan_week: nil, plan_day: nil, plan_block: nil, plan_copy: nil)
     render_section(:target)
     expect(page).to have_no_css("circle[data-faded]")
     render_section(:stats)

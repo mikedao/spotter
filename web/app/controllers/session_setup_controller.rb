@@ -20,7 +20,7 @@ class SessionSetupController < ApplicationController
 
   # New session: look for cameras and microphones, then step 1.
   def create
-    remember_plan_block
+    remember_site_block
     RigCheck.stop_for!(Current.user)
     CameraProbe.run!
     redirect_to setup_camera_path
@@ -156,18 +156,21 @@ class SessionSetupController < ApplicationController
     @mic_ok = Current.user.sound_checked?(@mic)
     @mic_checked_at = Current.user.sound_checked_at if @mic_ok
     @gear = GearChoice.new(user: Current.user, target: @target.key)
-    @plan = (TrainingPlan.find_block(Current.user.setup_plan_block, enrollment: Current.user.plan_enrollment) if Current.user.plan_enrollment)   # what the plan has set for this session
-    logger.info "[setup] start step: plan block #{Current.user.setup_plan_block.inspect} -> #{@plan ? "offered" : "none"}"
+    # What the plan on CompetitiveShooter.org has set for this session, if it was started for a block.
+    site = SitePlan::Block.from_stored(Current.user.setup_site_block)
+    @plan = (PlanChoice.from_site(site) if site)
+    logger.info "[setup] start step: site block #{site&.id.inspect} -> #{@plan ? "offered" : "none"}"
   end
 
   private
-    # Started from a shooting block of the training plan ("3-1-2"): the Start step is
-    # preloaded with it, and Start links the session to it. Kept on the USER, not in the
-    # cookie session (2026-11-25: three plan sessions in a row lost it between here and
-    # Start in the shooter's browser, never in a test browser).
-    def remember_plan_block
-      ref = params[:plan_block] if Current.user.plan_enrollment && TrainingPlan.find_block(params[:plan_block], enrollment: Current.user.plan_enrollment)
-      Current.user.update!(setup_plan_block: ref)
+    # Started from one of today's air blocks of the plan on CompetitiveShooter.org (Practice's
+    # "Today's training"): a copy of the block is kept on the user for the Start step, and Start
+    # links the session to it. Only a block Spotter can shoot, of today. Kept on the USER, not in
+    # the cookie session (2026-11-25: plan sessions lost it between here and Start in the
+    # shooter's browser, never in a test browser).
+    def remember_site_block
+      block = (SitePlan.new(Current.user).today&.runnable&.find { it.id == params[:site_block].to_i } if params[:site_block].present?)
+      Current.user.update!(setup_site_block: block&.stored)
     end
 
     def target = session[:setup_target].presence_in(TargetSpec::SPECS.keys) || "pistol"

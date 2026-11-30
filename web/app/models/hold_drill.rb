@@ -19,7 +19,6 @@ class HoldDrill < ApplicationRecord
   validates :held_seconds, numericality: { greater_than_or_equal_to: 0 }
   validates :performed_at, presence: true
   validate :holds_fit_the_drill
-  validate :plan_day_is_a_whole_day
 
   scope :newest_first, -> { order(performed_at: :desc, id: :desc) }
   scope :since, ->(days) { days ? where(performed_at: days.to_i.days.ago..) : all }
@@ -32,11 +31,7 @@ class HoldDrill < ApplicationRecord
   def holds = reps_done + let_downs
   def finished? = holds >= reps
   def completion = holds.zero? ? 0 : (100.0 * reps_done / holds).round   # of the holds attempted, how many were held
-  # Does this run do a plan block's hold drill (a TrainingPlan::HoldSpec)? Every hold of
-  # it attempted, at the block's length or longer. Holds let down still count: the
-  # Journal's steadiness figure is where those show.
-  def completes?(spec) = finished? && reps >= spec.reps && hold_seconds >= spec.hold
-
+  # Done for a day of Spotter's earlier plan (training_plan.yml, taken out 2026-11-30): kept as history.
   def plan_ref = ("#{plan_week}-#{plan_day}" if plan_week)
 
   def summary
@@ -48,11 +43,5 @@ class HoldDrill < ApplicationRecord
       errors.add(:base, "No holds to save") if holds.zero?
       errors.add(:reps_done, "can't be more holds than the drill has") if holds > reps
       errors.add(:held_seconds, "is more than the drill allows") if held_seconds > reps * hold_seconds + 1
-    end
-
-    def plan_day_is_a_whole_day
-      return if plan_week.nil? && plan_day.nil?
-
-      errors.add(:plan_day, "isn't a day of the plan") unless plan_week && plan_day && TrainingPlan.day(plan_week, plan_day)
     end
 end

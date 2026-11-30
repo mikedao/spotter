@@ -34,11 +34,9 @@ RSpec.describe HoldDrill do
     expect(drill(rest_seconds: 500)).not_to be_valid
   end
 
-  it "takes a plan day only as a whole day of the plan" do
-    expect(drill(plan_week: 2, plan_day: 1)).to be_valid
-    expect(drill(plan_week: 2)).not_to be_valid
-    expect(drill(plan_week: 13, plan_day: 1)).not_to be_valid
+  it "keeps a day of the earlier plan as history" do
     expect(drill(plan_week: 2, plan_day: 1).plan_ref).to eq("2-1")
+    expect(drill.plan_ref).to be_nil
   end
 
   describe ".settings" do

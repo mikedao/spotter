@@ -20,9 +20,7 @@ class PracticeHome
   def live_session = (running if running&.user == user)
   def someone_else_shooting = (running if running && running.user != user)
 
-  def enrollment = user.plan_enrollment
-  def plan_day = enrollment&.today
-  def plan_day_done? = plan_day && enrollment.done?(plan_day.week, plan_day.day)
+  def site_plan = @site_plan ||= SitePlan.new(user, today: @today)   # the plan on CompetitiveShooter.org
 
   # The newest of each kind of training.
   def last(kind)

@@ -29,7 +29,8 @@ Rails.application.routes.draw do
   resources :practice_sessions, only: %i[ index show create update destroy ], path: "practice" do
     post :stop, on: :member
     patch :diary, on: :member        # the session diary: exercises, problems, fixes, learned
-    patch :plan_link, on: :member    # count a finished session for a block of that day's plan, after the fact
+    patch :site_link, on: :member    # count a finished session for a block of the plan on CompetitiveShooter.org, after the fact
+    post :site_send, on: :member     # send its shots to that block again
     post :start_match, on: :member   # end a match's sighting time early
     post :refind, on: :member        # the camera got bumped: re-locate the target
     post :pause_scoring, on: :member   # changing cards: score nothing until resumed
@@ -51,19 +52,9 @@ Rails.application.routes.draw do
   resources :timed_drills, only: %i[ index new create ], path: "timed"
   resources :hold_drills, only: %i[ index new create ], path: "holds"
 
-  # The training plan: a 12-week programme (TrainingPlan), one page per day.
-  resource :training_plan, only: %i[ show create destroy ], path: "plan"
-  patch "plan/swap", to: "plan_schedules#swap", as: :swap_plan_days
-  post "plan/rest", to: "plan_schedules#add_rest", as: :add_plan_rest
-  delete "plan/rest", to: "plan_schedules#remove_rest", as: :remove_plan_rest
-  delete "plan/swap", to: "plan_schedules#reset", as: :reset_plan_days
-  post "plan/match", to: "plan_schedules#make_match", as: :plan_match
-  delete "plan/match", to: "plan_schedules#make_range"
-  get "plan/:week/:day", to: "plan_workouts#show", as: :plan_workout, constraints: { week: /\d+/, day: /\d+/ }
-  patch "plan/:week/:day", to: "plan_workouts#update", constraints: { week: /\d+/, day: /\d+/ }
-  get "plan/:week/:day/share", to: "plan_day_shares#show", as: :plan_day_share, constraints: { week: /\d+/, day: /\d+/ }
-  post "plan/:week/:day/share", to: "plan_day_shares#create", constraints: { week: /\d+/, day: /\d+/ }
-  get "plan/:week/:day/share/:kind", to: "plan_day_shares#picture", as: :plan_day_share_picture, constraints: { week: /\d+/, day: /\d+/ }
+  # The training plan lives on CompetitiveShooter.org: this page shows today's air pistol work
+  # from it, or says where plans are made and how to connect (SitePlan).
+  resource :training_plan, only: :show, path: "plan"
 
   # The learned scoring model: how its training is going (ModelProgress).
   resource :scoring_model, only: :show, path: "model"

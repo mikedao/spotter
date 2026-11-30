@@ -28,27 +28,6 @@ RSpec.describe "Slow dry fire" do
     expect(user.slow_drills.count).to eq(1)
   end
 
-  describe "from the plan" do
-    before { user.create_plan_enrollment!(started_on: Time.zone.today) }
-
-    it "offers the timer on a slow dry fire block, and marks it done when its shots were fired in time" do
-      block = TrainingPlan.day(1, 2).blocks.find { it.slow }
-      get plan_workout_path(1, 2)
-      body = CGI.unescapeHTML(response.body)
-      expect(body).to include("Start the timer: #{block.shots} shots, 12 s each")
-      expect(body).to include(new_slow_drill_path(shots: block.shots, limit: 12, plan_day: "1-2"))
-
-      post slow_drills_path, params: { slow_drill: result.merge(shots: block.shots.to_s, shots_fired: (block.shots - 5).to_s, break_seconds: "50"), plan_day: "1-2" }
-      get plan_workout_path(1, 2)
-      expect(response.body).not_to include("✓ done")
-
-      post slow_drills_path, params: { slow_drill: result.merge(shots: block.shots.to_s, shots_fired: block.shots.to_s, break_seconds: "80"), plan_day: "1-2" }
-      expect(response).to redirect_to(plan_workout_path(1, 2))
-      get plan_workout_path(1, 2)
-      expect(CGI.unescapeHTML(response.body)).to include("✓ done", "Do it again", "Slow dry fire done for this day")
-    end
-  end
-
   describe "in the Journal" do
     it "shows a section and rows once there are runs, and keeps each user's to themselves" do
       get journal_path

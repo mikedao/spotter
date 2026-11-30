@@ -1,0 +1,49 @@
+<section id="plan-today" class="rounded-xl border p-5 sm:col-span-2 lg:col-span-3 <%= pending? ? 'border-blue-600 bg-blue-50 dark:border-blue-500 dark:bg-blue-950/40' : 'border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900' %>">
+  <p class="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+    Today's training<% if day %> · Week <%= day.week %><% if day.theme_name %> · <%= day.theme_name %><% end %><% end %> · from CompetitiveShooter.org
+  </p>
+
+  <% if plan.error %>
+    <p class="mt-1 text-lg font-semibold">Couldn't load your plan</p>
+    <p class="mt-1 text-gray-600 dark:text-gray-300"><%= plan.error %></p>
+  <% elsif !plan.live? %>
+    <p class="mt-1 text-lg font-semibold">No plan under way</p>
+    <p class="mt-1 text-gray-600 dark:text-gray-300">
+      Training plans are made on CompetitiveShooter.org, and Spotter runs their air pistol work.
+      <%= link_to "Make one there →", "#{CompetitiveShooter::BASE_URL}/training", class: "text-blue-700 underline dark:text-blue-300" %>
+    </p>
+  <% elsif day.nil? %>
+    <p class="mt-1 text-lg font-semibold">Nothing planned today</p>
+    <p class="mt-1"><%= link_to "Your plan on CompetitiveShooter.org →", plan.plan_url, class: "text-blue-700 underline dark:text-blue-300" %></p>
+  <% else %>
+    <% if day.rest? %>
+      <p class="mt-1 text-2xl font-semibold">Rest day</p>
+    <% elsif day.runnable.empty? %>
+      <p class="mt-1 text-2xl font-semibold">No air pistol work today<% if day.done %> <span class="text-green-700 dark:text-green-300">✓ done</span><% end %></p>
+    <% end %>
+
+    <ul class="mt-2 space-y-3">
+      <% day.runnable.each do |block| %>
+        <li class="flex flex-wrap items-start gap-x-4 gap-y-2" data-site-block="<%= block.id %>">
+          <div class="min-w-0 grow basis-64">
+            <p class="text-xl font-semibold"><%= block.name %><% if (line = progress(block)) %> <span class="text-base font-medium <%= block.done ? 'text-green-700 dark:text-green-300' : 'text-gray-600 dark:text-gray-300' %>"><%= line %></span><% end %></p>
+            <p class="text-sm text-gray-600 dark:text-gray-300"><%= facts(block) %></p>
+            <p class="mt-1 text-gray-700 dark:text-gray-200"><%= block.instructions %></p>
+          </div>
+          <%= render(ButtonComponent.new(href: helpers.setup_path, method: :post, params: { site_block: block.id },
+                                         variant: block.done ? :secondary : :primary, size: :lg)) { block.done ? "Shoot it again" : "Start the session" } %>
+        </li>
+      <% end %>
+    </ul>
+
+    <% day.unscored_air.each do |block| %>
+      <p class="mt-3 text-sm text-gray-700 dark:text-gray-200"><strong><%= block.name %></strong> is on blank paper, with no score: shoot it, then tick it done on the site.</p>
+    <% end %>
+    <% if others.any? %>
+      <p class="mt-3 text-sm text-gray-600 dark:text-gray-300">
+        Also today: <%= safe_join(others.map { |b| "#{b.name}#{" ✓" if b.done}" }, ", ") %>.
+      </p>
+    <% end %>
+    <p class="mt-2 text-sm"><%= link_to "Open the day on CompetitiveShooter.org →", day.url, class: "font-medium text-blue-700 underline dark:text-blue-300" %></p>
+  <% end %>
+</section>

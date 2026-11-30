@@ -51,67 +51,10 @@ RSpec.describe "Hold drills" do
     expect(flash[:alert]).to include("No holds to save")
   end
 
-  it "ties a drill to a plan day for someone following the plan, and goes back to the day" do
-    user.create_plan_enrollment!(started_on: Time.zone.today)
-    get new_hold_drill_path(reps: 10, hold: 8, plan_day: "1-1")
-    expect(response.body).to include("Week 1 · Day 1", 'name="plan_day"')
-
+  it "ignores a plan day sent with a drill: the plan lives on CompetitiveShooter.org now" do
     post hold_drills_path, params: { hold_drill: result, plan_day: "1-1" }
-    expect(response).to redirect_to(plan_workout_path(1, 1))
-    expect(user.hold_drills.last).to have_attributes(plan_week: 1, plan_day: 1)
-
-    get plan_workout_path(1, 1)
-    expect(response.body).to include("Hold drills done for this day", "9 of 10 holds")
-  end
-
-  it "ignores a plan day for someone who is not on the plan, or one that does not exist" do
-    post hold_drills_path, params: { hold_drill: result, plan_day: "1-1" }
-    expect(user.hold_drills.last.plan_week).to be_nil
-
-    user.create_plan_enrollment!(started_on: Time.zone.today)
-    post hold_drills_path, params: { hold_drill: result, plan_day: "99-1" }
-    expect(user.hold_drills.last.plan_week).to be_nil
-  end
-
-  it "offers the timer on a plan day's hold blocks, set to that block" do
-    user.create_plan_enrollment!(started_on: Time.zone.today)
-    get plan_workout_path(1, 1)
-    expect(CGI.unescapeHTML(response.body)).to include("Start the timer: 10 × 8 s", "reps=10", "hold=8", "plan_day=1-1")
-    get plan_workout_path(1, 7)
-    expect(response.body).not_to include("Start the timer")
-  end
-
-  describe "marking done" do
-    before { user.create_plan_enrollment!(started_on: Time.zone.today) }   # day 1: ten holds of 8 s
-
-    def drill(**attrs)
-      user.hold_drills.create!({ reps: 10, hold_seconds: 8, rest_seconds: 20, reps_done: 10, held_seconds: 80,
-                                 plan_week: 1, plan_day: 1, performed_at: Time.current }.merge(attrs))
-    end
-
-    it "ticks the hold block of the plan day once a full drill is saved, and offers it again" do
-      get plan_workout_path(1, 1)
-      expect(response.body).not_to include("✓ done")
-
-      post hold_drills_path, params: { hold_drill: result.merge(reps_done: "10", let_downs: "0"), plan_day: "1-1" }
-      get plan_workout_path(1, 1)
-      expect(response.body).to include("✓ done")
-      expect(CGI.unescapeHTML(response.body)).to include("Do it again: 10 × 8 s")
-    end
-
-    it "counts holds let down as attempted, and longer holds as the block" do
-      drill(reps_done: 7, let_downs: 3, held_seconds: 70)
-      expect(drill(hold_seconds: 10, held_seconds: 100, plan_day: 3)).to be_present   # another day
-      get plan_workout_path(1, 1)
-      expect(response.body).to include("✓ done")
-    end
-
-    it "does not tick it for a drill stopped early, or for shorter holds" do
-      drill(reps_done: 4, held_seconds: 32)
-      drill(hold_seconds: 5, held_seconds: 50)
-      get plan_workout_path(1, 1)
-      expect(response.body).not_to include("✓ done")
-    end
+    expect(response).to redirect_to(hold_drills_path)
+    expect(user.hold_drills.last).to have_attributes(plan_week: nil, plan_day: nil)
   end
 
   describe "in the Journal's sessions" do

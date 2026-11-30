@@ -389,13 +389,13 @@ from there). The user commits; don't commit unless asked.
   and slowed a live engine).
 - **Practice = the HOME page** (2026-11-23, the shooter: "a summary, and big buttons to decide what we do
   today"). `PracticeHome` (numbers) + `PracticeHomeComponent`: BUTTONS FIRST, then a "Lately" row (last
-  session per 60, the Journal's recent pace, days trained of the last 7 + days in a row, live OR dry; plan
-  progress). Whole-tile buttons, ONE blue at a time: today's plan day (full width) while it is still to do, else New
+  session per 60, the Journal's recent pace, days trained of the last 7 + days in a row, live OR dry). Whole-tile buttons, ONE blue at a time: today's air blocks from the plan on
+  CompetitiveShooter.org (`SitePlanTodayComponent`, full width, once a key is in) while one is still to do, else New
   session; New session becomes "Back to the range screen" while yours runs; then Hold / Slow dry fire /
   Timed fire (each "Last: yesterday"), Journal, Training plan. Then the latest 5 sessions
   (`RECENT_SESSIONS`), the rest under "Show all N" ON THE PAGE (not a Journal link: the Journal shows one
   target at a time and has no Delete).
-  `StartSessionComponent` went (folded in); `PlanTodayComponent` is now on the plan page only.
+  `StartSessionComponent` went (folded in).
 - **Flash messages are TOASTS** (`FlashComponent` + `flash_controller.js`, 2026-11-12):
   fixed over the top of the page (no layout shift); a notice fades after 5 s
   (held while hovered), an alert stays until closed (role="alert").
@@ -685,19 +685,10 @@ from there). The user commits; don't commit unless asked.
   /developers list - a new topic there needs adding here), 10 posts an hour. Pictures say "Scored by
   Spotter" with Spotter's own mark, never the site's logo (their `via` rules forbid posing as the site).
   NOT yet posted for real (specs stub the API).
-  **Training-plan days: a post COMPOSER, never automatic** (2026-11-21, the shooter; it posted by itself for
-  one day, 11-20/21). Since 2026-11-24 (the shooter) ticking a day done stays on the day page; a finished,
-  unposted day offers "Post the day…" there -> `/plan/W/D/share` (`PlanDaySharesController`). Pick up to 4 pictures from `PlanDayShare#available_kinds` (posted in that
-  order): the day's card (`PlanDayPicture`), Plan progress (`PlanProgressPicture`: the calendar grid, done /
-  missed / this day ringed, A D R M marks, days in a row), and the sessions' pictures (`SharePicture.kinds_for`:
-  for GROUP training - any session with `group_of` - Groups / Every card / The numbers, else the score ones). A
-  `PlanDayShare::Look` (colors, name and gear, the day card's own HEADLINE, show note, show progress) redraws the
-  previews in place (`post_composer_controller.js`, any `data-preview-param` field); caption (prefilled: each
-  measured block, the note, progress) and topics (Bullseye + ISSF on a dry day) are editable. A failed post comes
-  back with everything kept. `SharePicture::Groups`: each 5-shot group framed on itself, widest pair drawn, best
-  outlined, best / average in the footer - no ring total (the shooter: "the scores aren't accurate for group
-  training"). Group blocks also read as groups on the day card, caption and day summary ("best 22.7 mm").
-  `plan_workouts.share_error` is left over, unused.
+  The training-plan day's post composer (`/plan/W/D/share`, `PlanDayShare`, `PlanDayPicture`,
+  `PlanProgressPicture`) went with Spotter's own plan on 2026-11-30 (below); `SharePicture::Groups` stays for any
+  session shot in groups (`group_of`): each 5-shot group framed on itself, widest pair drawn, best outlined, no
+  ring total (the shooter: "the scores aren't accurate for group training").
 - **Session report / PDF** (2026-11-12): `/practice/:id/report` (Export card),
   `layout "report"`: paper, LIGHT ONLY (no dark: classes), no app menu; "Save as
   PDF" = the browser's print dialog (`print_controller.js`), no PDF gem - targets
@@ -758,119 +749,79 @@ from there). The user commits; don't commit unless asked.
   penalized = grey struck 0. Mic check: verdict + Next above the sounds, newest 5
   shown, the rest in a `<details>`.
 
-- **Training plan** (2026-11-19, the shooter's ask: cross-train the Pardini SP, Bullseye, with the FWB 65
-  air pistol, an hour a day, followed from inside the app). `/plan`, menu "Training plan". The plan is
-  DATA: `web/config/training_plan.yml` (4 phases x 7 day templates, per-week focus + `volume`, `overrides`
-  per "WEEK-DAY"), loaded by `TrainingPlan` (12 weeks x 7 days). **Every plan day fires live on the home lane** (2026-11-21,
-  the shooter: "I have that home lane"): dry (Pardini) days end with an "On the lane (FWB 65)" Spotter session
-  AFTER the dry work ("Case the Pardini first"); day 7 is "Range day or home lane" (kind air, `range: true`:
-  Bullseye at a range, else 15 easy shots, ~20 min); 11-7 is "Easy lane". So all 84 days are workouts (progress
-  "of 84"); kind `rest` is left only for the days added by "Rest instead". Spec-checked: every day has a session
-  block, no dry-fire block mentions the FWB.
-  **5-shot groups on one card, LIVE** (2026-11-21, the shooter: groups of five without changing the card): a
-  session whose plan block has `group: 5` (`PracticeSession#group_of`) splits the current card into runs
+- **The plan on CompetitiveShooter.org (2026-11-29/30; decided with the user one at a time, fl-shooters
+  `docs/plans/training-plans.md` "The Spotter link"):** every training plan lives on the site and Spotter only
+  runs its AIR blocks through the camera; everything else in a day (dry fire, holds, timers, rest, moving days) is
+  done on the site. `CompetitiveShooter#training_days` / `#send_result!` (the key must be ticked for the training
+  plan there too), `SitePlan` (the week through today in one read, cached 2 min, a site out of reach remembered 1
+  min; `Day`, `Block` with `per_card` 10, `group` 5 for 5-shot series, `course` "match" for `air_match_simulation`;
+  `scored: false` = "Shoot the white", blank paper, never offered), `SitePlanTodayComponent` at the top of Practice
+  and on `/plan` once a key is in (today's runnable air blocks, "Start the session" -> `setup_path(site_block:)`,
+  held on `users.setup_site_block`), the Start step's plan option (`PlanChoice.from_site`; `mode=plan`, its own
+  choice under "What are you shooting?", "Shots per card" and "Groups" follow the choice,
+  `start_choice_controller.js`, spec/system/plan_start), `practice_sessions.site_block_id` + `site_block` (a copy,
+  so the page reads the same offline), `SitePlanSender` (on a thread, inline in tests: when a linked session ends,
+  after any shot change on review, after a Continue; digest-skipped when unchanged; shots as called, sighters and
+  unscored out, out of time = "0", y flipped DOWN, session id = `engine_session_id`), `SitePlanBlockComponent`
+  (instructions + "Sent to your plan: 20 of 20 shots" or why not, "Send again" = `site_send`),
+  `SitePlanLinkComponent` ("Count it as…" for an unlinked session of the last week, the day's blocks of its kind,
+  sent inline = `site_link`). `/plan` (menu "Training plan", `TrainingPlansController`): today's work and the way to
+  the whole plan there with a key; without one, where plans live and the three steps to connect. The Journal
+  leaves plan sessions out of its numbers and charts unless they are match simulations (`SessionSummary#counted?`,
+  `plan_session?`); they stay in the Sessions table, marked. Not built: removing a sent session from the site when
+  it is deleted here.
+- **Spotter's own plan, 2026-11-19 to 2026-11-30, taken out** (decision 6 of "The Spotter link"): a 12-week
+  `config/training_plan.yml` with a calendar at `/plan` (swaps, "Rest instead", "Make it a match"), day pages with
+  ticks, notes, timers and a post composer, `PlanEnrollment` / `PlanWorkout`. All of it is gone (git history has
+  it); migration `20261130100000_take_out_the_yml_plan` dropped `plan_enrollments`, `plan_workouts` and
+  `users.setup_plan_block`, after moving the 4 day notes into the first session of their day (the diary's "What I
+  learned", the shooter's choice; the database was copied to `web/storage/backups/` first). What stays is the
+  HISTORY: sessions shot for a block keep `plan_week/plan_day/plan_block` and a copy of the block in
+  `practice_sessions.plan_copy` (from `db/data/yml_plan_blocks.json`, a frozen snapshot of the yml's shooting
+  blocks, "match:" for a range day made a match), read by `PracticeSession#old_plan_block` for the session page's
+  "Plan" bar (`PlanBlockComponent`), its 5-shot groups and the Journal's match-simulation rule; drills keep
+  `plan_week/plan_day`, shown as plain "Plan week 1 · day 2" text. Timers no longer take `?plan_day=`.
+- **5-shot groups on one card, LIVE** (2026-11-21, the shooter: groups of five without changing the card): a
+  session with `group_of` 5 (chosen at Start, or its plan block's) splits the current card into runs
   (`CardStats#groups(of:)`, firing order, sighters out). Range screen: the target fades earlier runs and draws the
   CURRENT run's group marks + its widest pair as a red line with the size (`TargetSvgComponent group_of:`), a
   "Group 2: 14.3 mm (2 to go)" badge on it; beside the latest shot each run is a row of chips with its size (the
   current one highlighted, it stays current once full until the next shot); the card's numbers say "Groups of 5".
-  spec/components/live_groups_spec.rb. Only plan sessions with `group:` - no switch for a free session yet.
-  **A finished day sums itself up** (2026-11-21): once ticked done, the day page opens with "How the day went"
-  (`PlanDaySummaryComponent`, from `PlanDayShare#summary` - the same numbers the post uses): every block with a
-  timer or session, ✓ / not finished / not done, its headline (10/10, the score), each run or session done for it
-  (time, its numbers, sessions linked; groups when the block shoots in fives), then the note. The workout card's
-  "... done for this day" lists show only while the day is not done. Shot
-  counts scale with the week's volume, in fives. Kinds: `air` (a Spotter session), `dry` (Pardini dry
-  fire - the FWB 65 is NEVER dry-fired, a spring piston slams without a pellet; a spec checks the dry-fire
-  text never mentions it), `rest`. Per user: `PlanEnrollment` (the start date; the plan day follows from
-  it, so a missed day stays undone - nothing is rescheduled) and `PlanWorkout` (made on first touch:
-  note, `completed_at`). Progress counts workout days, not rest days. **Each air pistol SHOOTING block has its own
-  session** (2026-11-19, the shooter: "separate sessions for slow groups and called shots, preloaded"): a block
-  with `session: { per_card, course?, tags }` in the yml (every air-day block that has shots; blocks are
-  numbered from 1 in their day, `TrainingPlan.find_block("W-D-B")`) gets a "Start the session: <block>" button
-  that POSTs `setup_path` with `plan_block=W-D-B`; `SessionSetupController#create` keeps it ON THE USER
-  (`users.setup_plan_block`; it was the cookie session until 2026-11-25, when three plan sessions in a row lost it
-  between there and Start in the shooter's Chrome - never reproduced in a test browser; the start step and Start
-  log "[setup] ..." lines with what they saw) and CLEARS it when the wizard is started from Practice. Safety net:
-  a finished UNLINKED session shot on a plan day offers that day's shooting blocks of its kind (`PlanLinkComponent`,
-  "Count it as ...", `PATCH /practice/:id/plan_link`); the Start step is PRELOADED (a "From your
-  plan" card with the block's instructions, shots per card, the course - a match for the Match blocks) and
-  `PracticeSessionsController#create` calls `PlanEnrollment#link_session!`: the session gets
-  `practice_sessions.plan_week/plan_day/plan_block` and the block's exercise tags (`Exercise` found by name,
-  case-insensitive, so the Journal's exercise filter works). A day can have several sessions; the day page lists
-  those shot per block ("Another session: ...") and `PlanBlockComponent` shows the block's instructions as a
-  collapsed "Plan" line on the session's own page. A day's tags are its blocks' together (`Day#tags`). The old
-  one-session-per-day link (`plan_workouts.practice_session_id`) was moved onto the sessions (plan_block nil)
-  and dropped. Today's day also shows on Practice (`PlanTodayComponent`). **Swapping days** (2026-11-20, the shooter: work and weather get in the way; one RANGE day a week - real
-  fire with the Pardini at a range; air pistol is shot at home any day): the plan page is the CALENDAR - twelve
-  weeks of seven slots, each a plan day. Drag a day onto another (HTML5 DnD) or tap "Swap" on each (touch;
-  `plan_schedule_controller.js`) and the two TRADE PLACES (`PATCH /plan/swap` -> `PlanEnrollment#swap!`), a day
-  keeping its ticks, notes and sessions (they hang on its "week-day" reference). The order is
-  `plan_enrollments.schedule` (JSON of 84 refs, null = as written; a damaged one is ignored); `scheduled_on`,
-  `position` (so "today"), `missed` all follow it. A swap that would give a calendar week two `range: true`
-  days (the yml's "Range day or rest") is refused with a message; "Put the days back" resets. **Rest instead** (2026-11-20): a day's "Rest instead" inserts an added rest day ("rest-1"...) into `schedule` there, so that day and all after move one day LATER and the calendar grows (week 13+; `PlanEnrollment::Pause`, `add_rest!`/`remove_rest!`, `date_of`, `rest_today?`); a rest day can be dragged/swapped and removed (days move back up); it has no ticks or notes; "Put the days back" removes them all. A moved day shows
-  "(from week N)". Specs: models/plan_enrollment, requests/training_plan, system/training_plan (tap + a
-  synthetic drag). Not built: moving a day to a date without swapping (a gap), a day list on Practice.
-  **Timed fire timer** (2026-11-20, the shooter's ask for the plan's "Timed sequence"; Pardini DRY fire - the
-  FWB 65 is never dry-fired, a spec checks timed blocks only sit on dry days): `/timed` (menu "Timed fire"),
-  `/timed/new?strings=&seconds=&shots=&rest=&plan_day=` is the timer (`timed_drill_controller.js`, built on the
-  hold drill's: elapsed clock, WebAudio tones, Kokoro cues fetched first, wake lock, Pause / Stop). Per string:
-  "ready" + a RANDOM 4-7 s wait (shown as dots, so the start can't be anticipated), a long beep, the string's
-  seconds with "Shot k of N" and an optional soft tick at each shot's share of the time (smooth, not fast),
-  stop beep + "stop" + "rest", a rest (30 s default; none after the last string) whose last 3 s are counted.
-  A string stopped before its stop beep does not count. **Both dry-fire timers (timed and slow) start with a
-  10 s LEAD-IN** after Start (2026-11-21, the shooter: time to get into position; `LEAD_IN_SECONDS` in each model,
-  counted down, "three two one" aloud; the timed timer's random ready wait comes after it). Specs stub it to 2 s. `TimedDrill` {strings, shots, string_seconds,
-  rest_seconds, strings_done, plan_week/day}; `TimedDrill::CUES` = ready stop rest three two one done, all
-  already exported for the 19 voices (they are RO / hold-drill pieces; `voicelines.TIMED_DRILL` mirrors, spec-checked).
-  Plan blocks carry `timed: { strings, seconds }` (8 dry blocks: Timed sequence, Timed / Rapid fire; "Timed and
-  rapid" in the test phase was split in two); the day page gets "Start the timer: 4 x 5 in 20 s" and a "✓ done"
-  once a run `completes?` the spec (all strings, at least as many, in the block's time or less). JOURNAL:
-  `TimedDrillStats` -> `journals/_timed_drills` (runs, strings, dry shots, fastest string, a chart of the share of
-  strings finished) and runs as dated "Timed fire" rows in the Sessions table (`:timed` in `Journal#session_rows`;
-  left out under a kind / gun / pellet / exercise filter, period applies; not in the printed report). Not a rest
-  value per block. Specs: models/timed_drill, requests/timed_drills, system/timed_drill.
-  **Slow dry fire timer** (2026-11-20; Pardini dry fire, same rule as above): `/slow` (menu "Slow dry fire"),
-  `/slow/new?shots=&limit=&between=&string=&string_rest=&plan_day=` (`slow_drill_controller.js`). Per shot: 3 s
-  to raise and settle, then `limit` seconds (12 default) to BREAK the shot - tap Shot / Space as it breaks;
-  Let down / Escape, or the time running out, does NOT count and the shot is taken again, so the run lasts until
-  `shots` are fired (the plan's "Pass or let down": 8 s). Rest between shots (10 s), between strings of 10
-  (60 s), none after the last shot. Cues are the hold drill's (raise hold lower rest three two one done: nothing
-  new to export). `SlowDrill` {shots, string_size, limit_seconds, between/string_rest_seconds, shots_fired,
-  let_downs, break_seconds (summed raise-to-break), plan_week/day}. Plan blocks carry `slow: { limit }` (5 dry
-  blocks: Slow dry fire x4, Pass or let down) with the shots from the block (scaled by the week's volume); "✓ done"
-  once a run fired at least the block's shots in its limit or less. JOURNAL: `SlowDrillStats` ->
-  `journals/_slow_drills` (runs, shots fired, first-time rate = raises that became a shot, mean time to break, a
-  chart) and "Slow dry fire" rows (`:slow`). Specs: models/slow_drill, requests/slow_drills, system/slow_drill.
-  Not built: a block timer, auto-ticking a day when its session ends, plan
-  targets from the Journal's baseline. Specs: models/training_plan, models/plan_enrollment,
-  requests/training_plan, system/training_plan.
-
-- **Training plan changes, 2026-11-21** (the shooter, one after another):
-  - The Start step for a plan block: "What are you shooting?" leads with the block as its OWN choice (`mode=plan`):
-    name, day, course, shots, cards, groups, tags, instructions; Practice / a course instead = an ordinary session,
-    not linked. "Shots per card" and "Groups" (one per card / every 5, `practice_sessions.group_of`, 0 = whole card,
-    nil = the plan block's) follow the choice (`start_choice_controller.js`). The session page's "Plan" bar keeps
-    the block's INSTRUCTIONS in view while shooting.
-  - Counts: live blocks scale in whole TENS (no half-used cards, never below 10); dry blocks by `series:`; `fixed:`
-    blocks (baseline / half-match simulations) and match blocks never scale (a match is 60); detail text takes
-    {shots} {shots_word} {Series}..., so the words match the count. Spec-checked.
-  - Dry days' live block is "Air pistol (FWB 65)", badge "Dry fire + air pistol" ("lane" read as a second range day).
-  - "Make it a match": any week's range day becomes the yml's `match_day` (60-shot match, tagged Match simulation)
-    and back (`plan_enrollments.match_days`, `PlanEnrollment#day` / `TrainingPlan.find_block(ref, enrollment:)`;
-    every lookup with a user goes through the enrollment). Refused once a session was shot for that day.
-  - The JOURNAL leaves plan sessions out of its numbers and charts unless they are match simulations
-    (`SessionSummary#counted?`); they stay in the Sessions table, marked.
-- **Hold drills** (2026-11-19, the shooter's ask: a guided timer, in plan days, standalone, in the Journal).
-  `/holds` (menu "Hold drills"): settings form + recent drills; `/holds/new?reps=&hold=&rest=&plan_day=`
+  spec/components/live_groups_spec.rb.
+- **Timed fire timer** (2026-11-20; Pardini DRY fire - the FWB 65 is never dry-fired, a spring piston slams
+  without a pellet): `/timed` (menu "Timed fire"), `/timed/new?strings=&seconds=&shots=&rest=` is the timer
+  (`timed_drill_controller.js`, built on the hold drill's: elapsed clock, WebAudio tones, Kokoro cues fetched
+  first, wake lock, Pause / Stop). Per string: "ready" + a RANDOM 4-7 s wait (shown as dots, so the start can't be
+  anticipated), a long beep, the string's seconds with "Shot k of N" and an optional soft tick at each shot's share
+  of the time (smooth, not fast), stop beep + "stop" + "rest", a rest (30 s default; none after the last string)
+  whose last 3 s are counted. A string stopped before its stop beep does not count. **Both dry-fire timers (timed
+  and slow) start with a 10 s LEAD-IN** after Start (2026-11-21, the shooter: time to get into position;
+  `LEAD_IN_SECONDS` in each model, counted down, "three two one" aloud; the timed timer's random ready wait comes
+  after it). Specs stub it to 2 s. `TimedDrill` {strings, shots, string_seconds, rest_seconds, strings_done};
+  `TimedDrill::CUES` = ready stop rest three two one done, all already exported for the 19 voices (they are RO /
+  hold-drill pieces; `voicelines.TIMED_DRILL` mirrors, spec-checked). JOURNAL: `TimedDrillStats` ->
+  `journals/_timed_drills` (runs, strings, dry shots, fastest string, a chart of the share of strings finished)
+  and runs as dated "Timed fire" rows in the Sessions table (`:timed` in `Journal#session_rows`; left out under a
+  kind / gun / pellet / exercise filter, period applies; not in the printed report). Specs: models/timed_drill,
+  requests/timed_drills, system/timed_drill.
+- **Slow dry fire timer** (2026-11-20; Pardini dry fire, same rule as above): `/slow` (menu "Slow dry fire"),
+  `/slow/new?shots=&limit=&between=&string=&string_rest=` (`slow_drill_controller.js`). Per shot: 3 s to raise
+  and settle, then `limit` seconds (12 default) to BREAK the shot - tap Shot / Space as it breaks; Let down /
+  Escape, or the time running out, does NOT count and the shot is taken again, so the run lasts until `shots` are
+  fired. Rest between shots (10 s), between strings of 10 (60 s), none after the last shot. Cues are the hold
+  drill's (raise hold lower rest three two one done: nothing new to export). `SlowDrill` {shots, string_size,
+  limit_seconds, between/string_rest_seconds, shots_fired, let_downs, break_seconds (summed raise-to-break)}.
+  JOURNAL: `SlowDrillStats` -> `journals/_slow_drills` (runs, shots fired, first-time rate = raises that became a
+  shot, mean time to break, a chart) and "Slow dry fire" rows (`:slow`). Specs: models/slow_drill,
+  requests/slow_drills, system/slow_drill.
+- **Hold drills** (2026-11-19, the shooter's ask: a guided timer, standalone, in the Journal).
+  `/holds` (menu "Hold drills"): settings form + recent drills; `/holds/new?reps=&hold=&rest=`
   is the timer (`hold_drill_controller.js`): per rep a 3 s raise-and-settle, the hold, then a rest (none
   after the last), a big countdown, WebAudio tones and optional `speechSynthesis` cues (preference in
   localStorage), wake lock, Pause, "Let down" (ends a hold early, counted as let down) and Stop. The clock
   runs on ELAPSED time and carries any overshoot into the next phase. At the end the page submits
   `HoldDrill` {reps, hold/rest seconds, reps_done, let_downs, held_seconds} to `HoldDrillsController#create`
-  (a drill with no holds is not saved); settings are clamped (`HoldDrill::LIMITS`). Plan blocks named
-  "Hold drills"/"Long holds" carry `drill: { reps, hold }` in training_plan.yml, which gives the day page
-  a "Start the timer" button; a drill started from a day stores `plan_week/plan_day` (only for someone on
-  the plan) and returns to that day. Journal: `HoldDrillStats` -> `journals/_hold_drills` (drills, time
+  (a drill with no holds is not saved); settings are clamped (`HoldDrill::LIMITS`). Journal: `HoldDrillStats` -> `journals/_hold_drills` (drills, time
   held, steadiness = holds not let down, longest clean run, a steadiness chart); period filter applies,
   gun/pellet don't. NOT in the printed journal report. Nothing fires: the text says unloaded, no trigger.
   **Cues are spoken in the user's Kokoro voice** (the one PICKED in Settings, `Voice.picked` - NOT `Voice.for`, which a personality overrides with its own: Katey is Nicole, so the picker looked broken): the pieces
@@ -880,11 +831,8 @@ from there). The user commits; don't commit unless asked.
   --all`). The page gets each cue's URL (`Voice.piece_url`), fetches and decodes them all before the first hold
   (CUE_LOAD_S 4), and plays them through WebAudio after the tone; the last 3 s of a rest are counted aloud. A cue
   that did not load falls back to `speechSynthesis`. A new cue word needs the export again.
-  **Marked done** (the shooter's ask): a hold block on a plan day shows "✓ done" (and "Do it again") once a drill
-  saved for that day `completes?` its spec: every hold attempted (let downs count), reps and hold seconds at
-  least the block's; a drill stopped early or with shorter holds does not. The Journal's Sessions table lists hold
-  drills as dated rows among the sessions (`Journal#session_rows`; left out when a kind / gun / pellet / exercise
-  filter is on, since a drill has none of those).
+  The Journal's Sessions table lists hold drills as dated rows among the sessions (`Journal#session_rows`; left
+  out when a kind / gun / pellet / exercise filter is on, since a drill has none of those).
   Specs: models/hold_drill, requests/hold_drills, system/hold_drill (real 3 s timers).
 
 Not built yet: see "Where we left off" for the agreed order.

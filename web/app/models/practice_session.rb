@@ -23,14 +23,15 @@ class PracticeSession < ApplicationRecord
   validates :group_of, inclusion: { in: [ 0, 5, 10 ] }, allow_nil: true   # 0 = one group per card
   validates :gun_adjustments, :problems, :fixes, :learned, length: { maximum: 4000 }
   validate :gear_is_the_users_own
-  validate :plan_block_is_in_the_plan
 
   scope :newest_first, -> { order(started_at: :desc) }
-  scope :for_plan_day, ->(week, day) { where(plan_week: week, plan_day: day) }
 
   # Deleting a session takes its cards, shots, their pictures and the engine's
   # log with it. Never while its engine runs: stop it first.
   before_destroy :refuse_while_live, prepend: true   # before the cards go
+  # Shot for a block of the plan on CompetitiveShooter.org: its shots go there when it ends
+  # (again after a Continue). SitePlanSender skips a send with nothing new.
+  after_update_commit -> { SitePlanSender.later(self) }, if: -> { saved_change_to_ended_at? && ended_at.present? }
   after_destroy_commit :remove_engine_log
 
   def target_spec = TargetSpec.fetch(target)
@@ -67,15 +68,14 @@ class PracticeSession < ApplicationRecord
   def whole_rings? = course_info ? course_info.whole_rings?(target) : target == "pistol"
   def gear_label = [ gun&.name, pellet&.label ].compact.join(" · ").presence   # "LP10 · RWS R10 Match · 4.49 mm"
 
-  # The training plan block this session was started for (TrainingPlan::Found), if any: what the
-  # shooter set out to do in it. Nil for a day started as a whole (before blocks had sessions).
-  def plan_found = plan_block && TrainingPlan.find_block(plan_ref, enrollment: user&.plan_enrollment)
-  # Shots per group when the plan block measures a card in runs (10 shots, two 5-shot groups).
-  # Shot as the plan block asked: at least its shot count, sighters not counted.
-  def completes_plan_block?
-    shots = plan_found&.block&.shots
-    shots.present? && cards.sum { |card| card.scored_shots.count { !it.sighter? } } >= shots
+  # The block of Spotter's old plan (training_plan.yml, taken out 2026-11-30) this session was
+  # shot for, from the copy kept on it (OldPlanBlock), so its history reads as it did. Nil for
+  # a day linked as a whole (before blocks had sessions) and for every session since.
+  OldPlanBlock = Data.define(:name, :week, :day, :day_title, :detail, :shots, :per_card, :group, :course, :tags) do
+    def self.from_stored(hash) = new(**members.to_h { [ it, hash[it.to_s] ] }.merge(tags: Array(hash["tags"])))
+    def match_simulation? = tags.include?(MATCH_SIMULATION)
   end
+  def old_plan_block = (OldPlanBlock.from_stored(plan_copy) if plan_copy.is_a?(Hash))
 
   # Shots per group when the card is measured in runs (5-shot groups without
   # changing the card), or nil for one group per card. Chosen at Start (column;
@@ -85,15 +85,25 @@ class PracticeSession < ApplicationRecord
     return chosen if chosen&.positive?
     return nil if chosen&.zero?
 
-    plan_found&.block&.session&.group
+    old_plan_block&.group || site_found&.group
   end
-  # A plan block shot as a match simulation (the baseline, the half and full
-  # matches: tagged "Match simulation" in training_plan.yml) - the only plan
-  # sessions the journal's numbers count.
+  # A plan block shot as a match simulation (the old plan's tagged "Match simulation", the
+  # site's air match simulation) - the only plan sessions the journal's numbers count.
   MATCH_SIMULATION = "Match simulation"
-  def plan_match_simulation? = plan_found&.block&.session&.tags.to_a.include?(MATCH_SIMULATION)
+  def plan_match_simulation? = old_plan_block&.match_simulation? || site_found&.match_simulation? || false
+  # Shot for a block of a plan: the site's, or the old one's.
+  def plan_session? = plan_week.present? || site_linked?
 
   def plan_ref = ([ plan_week, plan_day, plan_block ].compact.join("-") if plan_week)
+
+  # The CompetitiveShooter.org plan block it was shot for (SitePlan::Block), from the copy kept
+  # when it was linked, so the page reads the same with the site out of reach.
+  def site_found = (SitePlan::Block.from_stored(site_block) if site_block_id)
+  def site_linked? = site_block_id.present?
+
+  def link_to_site_block!(block)
+    update!(site_block_id: block.id, site_block: block.stored, site_sent_digest: nil, site_send_error: nil)
+  end
 
   def title = [ course_info&.name, target_spec.name, started_at.strftime("%b %-d, %H:%M") ].compact.join(" · ")
 
@@ -102,13 +112,6 @@ class PracticeSession < ApplicationRecord
       errors.add(:gun, "isn't one of yours") if gun && gun.user_id != user_id
       errors.add(:pellet, "isn't one of yours") if pellet && pellet.user_id != user_id
       errors.add(:gun, "is #{gun.kind_name.downcase.sub('air ', 'an air ')}, not for this target") if gun && gun.kind != target
-    end
-
-    def plan_block_is_in_the_plan
-      return if plan_week.nil? && plan_day.nil? && plan_block.nil?
-
-      ok = plan_week && plan_day && TrainingPlan.day(plan_week, plan_day) && (plan_block.nil? || plan_found)
-      errors.add(:base, "That isn't a day of the training plan") unless ok
     end
 
     def refuse_while_live

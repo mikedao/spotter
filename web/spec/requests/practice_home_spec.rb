@@ -15,14 +15,18 @@ RSpec.describe "Practice home" do
     expect(body).to include("What are we doing today?", "New session", "Hold drills", "Slow dry fire", "Timed fire", "Journal")
     expect(body).to include("Last: today", "Not tried yet")
     expect(body).to include(hold_drills_path, slow_drills_path, timed_drills_path, journal_path, setup_path)
-    expect(body).to include("Training plan", "Twelve weeks")      # not on the plan: a way to it
+    expect(body).to include("Training plan", "Made on CompetitiveShooter.org")   # where plans live now
     expect(body).to include("Last session", "Recent pace", "This week", "1 of 7", "trained today")
   end
 
-  it "puts today's plan day first, and New session second" do
-    user.create_plan_enrollment!(started_on: Time.zone.today)
+  it "puts today's plan work first once a key is in, and New session second" do
     get practice_sessions_path
-    expect(body).to include("Today's training", "Open today's workout", "of 84")
+    expect(body).not_to include("plan-today")   # no key: no plan card
+
+    user.update!(cso_api_key: SitePlanHelpers::KEY)
+    stub_site_days
+    get practice_sessions_path
+    expect(body).to include("Today's training", "Start the session")
     expect(body.index("plan-today")).to be < body.index("New session")
   end
 

@@ -1,0 +1,1433 @@
+{
+  "1-1-2": {
+    "name": "Slow groups",
+    "week": 1,
+    "day": 1,
+    "day_title": "Routine and groups",
+    "detail": "5-shot groups. Same routine every shot: stance, raise, settle, align, breathe, press, follow through. Spotter measures each group for you: look at its size and where it sits.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Groups"
+    ]
+  },
+  "1-1-3": {
+    "name": "Steady-pace series",
+    "week": 1,
+    "day": 1,
+    "day_title": "Routine and groups",
+    "detail": "Two 10-shot series, one shot about every 40 seconds, the same routine each time. Judge the rhythm and the spread, not the score.",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "1-2-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 1,
+    "day": 2,
+    "day_title": "Hold and trigger (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol with the same press as the dry work. Call each shot before Spotter announces it.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "1-3-2": {
+    "name": "Trigger groups",
+    "week": 1,
+    "day": 3,
+    "day_title": "Trigger and follow-through",
+    "detail": "5-shot groups (Spotter measures each one). Hold the sight picture for 2 seconds after the break. If it jumps before the shot, the trigger was not a surprise.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Trigger control",
+      "Follow-through"
+    ]
+  },
+  "1-3-3": {
+    "name": "Last-shot series",
+    "week": 1,
+    "day": 3,
+    "day_title": "Trigger and follow-through",
+    "detail": "Four 5-shot series. The fifth shot must be as careful as the first.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Follow-through"
+    ]
+  },
+  "1-4-2": {
+    "name": "Rhythm series",
+    "week": 1,
+    "day": 4,
+    "day_title": "Rhythm",
+    "detail": "Three 10-shot series, one shot every 30 to 40 seconds. Afterwards open the Journal's Your rhythm: even gaps should mean even scores.",
+    "shots": 30,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "1-5-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 1,
+    "day": 5,
+    "day_title": "Timed and rapid (Pardini)",
+    "detail": "Case the Pardini first. Then finish with ten unhurried live shots on the air pistol, one about every 40 seconds.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "1-6-2": {
+    "name": "Simulation",
+    "week": 1,
+    "day": 6,
+    "day_title": "Baseline: 40-shot session",
+    "detail": "Four 10-shot series, 10 minutes each, whole rings. Shoot as you would in a match.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match simulation"
+    ]
+  },
+  "1-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 1,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: twenty easy shots on the air pistol, no score to chase. Then five minutes in the journal: is the trend moving the right way?",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:1-7-2": {
+    "name": "Match",
+    "week": 1,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "2-1-2": {
+    "name": "Slow groups",
+    "week": 2,
+    "day": 1,
+    "day_title": "Routine and groups",
+    "detail": "5-shot groups. Same routine every shot: stance, raise, settle, align, breathe, press, follow through. Spotter measures each group for you: look at its size and where it sits.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Groups"
+    ]
+  },
+  "2-1-3": {
+    "name": "Steady-pace series",
+    "week": 2,
+    "day": 1,
+    "day_title": "Routine and groups",
+    "detail": "Two 10-shot series, one shot about every 40 seconds, the same routine each time. Judge the rhythm and the spread, not the score.",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "2-2-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 2,
+    "day": 2,
+    "day_title": "Hold and trigger (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol with the same press as the dry work. Call each shot before Spotter announces it.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "2-3-2": {
+    "name": "Trigger groups",
+    "week": 2,
+    "day": 3,
+    "day_title": "Trigger and follow-through",
+    "detail": "5-shot groups (Spotter measures each one). Hold the sight picture for 2 seconds after the break. If it jumps before the shot, the trigger was not a surprise.",
+    "shots": 30,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Trigger control",
+      "Follow-through"
+    ]
+  },
+  "2-3-3": {
+    "name": "Last-shot series",
+    "week": 2,
+    "day": 3,
+    "day_title": "Trigger and follow-through",
+    "detail": "Four 5-shot series. The fifth shot must be as careful as the first.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Follow-through"
+    ]
+  },
+  "2-4-2": {
+    "name": "Rhythm series",
+    "week": 2,
+    "day": 4,
+    "day_title": "Rhythm",
+    "detail": "Four 10-shot series, one shot every 30 to 40 seconds. Afterwards open the Journal's Your rhythm: even gaps should mean even scores.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "2-5-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 2,
+    "day": 5,
+    "day_title": "Timed and rapid (Pardini)",
+    "detail": "Case the Pardini first. Then finish with ten unhurried live shots on the air pistol, one about every 40 seconds.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "2-6-2": {
+    "name": "Simulation",
+    "week": 2,
+    "day": 6,
+    "day_title": "Baseline: 40-shot session",
+    "detail": "Four 10-shot series, 10 minutes each, whole rings. Shoot as you would in a match.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match simulation"
+    ]
+  },
+  "2-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 2,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: twenty easy shots on the air pistol, no score to chase. Then five minutes in the journal: is the trend moving the right way?",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:2-7-2": {
+    "name": "Match",
+    "week": 2,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "3-1-2": {
+    "name": "Slow groups",
+    "week": 3,
+    "day": 1,
+    "day_title": "Routine and groups",
+    "detail": "5-shot groups. Same routine every shot: stance, raise, settle, align, breathe, press, follow through. Spotter measures each group for you: look at its size and where it sits.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Groups"
+    ]
+  },
+  "3-1-3": {
+    "name": "Steady-pace series",
+    "week": 3,
+    "day": 1,
+    "day_title": "Routine and groups",
+    "detail": "Two 10-shot series, one shot about every 40 seconds, the same routine each time. Judge the rhythm and the spread, not the score.",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "3-2-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 3,
+    "day": 2,
+    "day_title": "Hold and trigger (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol with the same press as the dry work. Call each shot before Spotter announces it.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "3-3-2": {
+    "name": "Trigger groups",
+    "week": 3,
+    "day": 3,
+    "day_title": "Trigger and follow-through",
+    "detail": "5-shot groups (Spotter measures each one). Hold the sight picture for 2 seconds after the break. If it jumps before the shot, the trigger was not a surprise.",
+    "shots": 30,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Trigger control",
+      "Follow-through"
+    ]
+  },
+  "3-3-3": {
+    "name": "Last-shot series",
+    "week": 3,
+    "day": 3,
+    "day_title": "Trigger and follow-through",
+    "detail": "Four 5-shot series. The fifth shot must be as careful as the first.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Follow-through"
+    ]
+  },
+  "3-4-2": {
+    "name": "Rhythm series",
+    "week": 3,
+    "day": 4,
+    "day_title": "Rhythm",
+    "detail": "Four 10-shot series, one shot every 30 to 40 seconds. Afterwards open the Journal's Your rhythm: even gaps should mean even scores.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "3-5-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 3,
+    "day": 5,
+    "day_title": "Timed and rapid (Pardini)",
+    "detail": "Case the Pardini first. Then finish with ten unhurried live shots on the air pistol, one about every 40 seconds.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Rhythm"
+    ]
+  },
+  "3-6-2": {
+    "name": "Simulation",
+    "week": 3,
+    "day": 6,
+    "day_title": "Baseline: 40-shot session",
+    "detail": "Four 10-shot series, 10 minutes each, whole rings. Shoot as you would in a match.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match simulation"
+    ]
+  },
+  "3-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 3,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: twenty easy shots on the air pistol, no score to chase. Then five minutes in the journal: is the trend moving the right way?",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:3-7-2": {
+    "name": "Match",
+    "week": 3,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "4-1-2": {
+    "name": "Eight-second strings",
+    "week": 4,
+    "day": 1,
+    "day_title": "Let-down discipline",
+    "detail": "Three 10-shot strings. Count 8 seconds from settling. Not broken by then: let down and restart. Track the share of shots broken inside 8 seconds.",
+    "shots": 30,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Hold time",
+      "Let-downs"
+    ]
+  },
+  "4-2-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 4,
+    "day": 2,
+    "day_title": "Hold and trigger (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol under the same rule: not broken in 8 seconds, let down and start again.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Let-downs"
+    ]
+  },
+  "4-3-2": {
+    "name": "Match-pace series",
+    "week": 4,
+    "day": 3,
+    "day_title": "Series at match pace",
+    "detail": "Three 10-shot series, 12 minutes each, on a clock. Score every series. Aim for the worst series within 3 points of your best.",
+    "shots": 30,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match pace",
+      "Series"
+    ]
+  },
+  "4-4-3": {
+    "name": "Fix it",
+    "week": 4,
+    "day": 4,
+    "day_title": "Fix your biggest miss",
+    "detail": "5-shot groups, one cause at a time. Change one thing, shoot a group, judge it.",
+    "shots": 30,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Fault finding"
+    ]
+  },
+  "4-5-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 4,
+    "day": 5,
+    "day_title": "Timed, rapid, transitions (Pardini)",
+    "detail": "Case the Pardini first. Then ten unhurried live shots on the air pistol to finish, each one called.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "4-6-2": {
+    "name": "Simulation",
+    "week": 4,
+    "day": 6,
+    "day_title": "Half match and series review",
+    "detail": "Four 10-shot series, 10 minutes each, whole rings.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match simulation"
+    ]
+  },
+  "4-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 4,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: ten easy shots on the air pistol, just the routine. Then a look at the journal's trend and group size.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:4-7-2": {
+    "name": "Match",
+    "week": 4,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "5-1-2": {
+    "name": "Eight-second strings",
+    "week": 5,
+    "day": 1,
+    "day_title": "Let-down discipline",
+    "detail": "Four 10-shot strings. Count 8 seconds from settling. Not broken by then: let down and restart. Track the share of shots broken inside 8 seconds.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Hold time",
+      "Let-downs"
+    ]
+  },
+  "5-2-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 5,
+    "day": 2,
+    "day_title": "Hold and trigger (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol under the same rule: not broken in 8 seconds, let down and start again.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Let-downs"
+    ]
+  },
+  "5-3-2": {
+    "name": "Match-pace series",
+    "week": 5,
+    "day": 3,
+    "day_title": "Series at match pace",
+    "detail": "Four 10-shot series, 12 minutes each, on a clock. Score every series. Aim for the worst series within 3 points of your best.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match pace",
+      "Series"
+    ]
+  },
+  "5-4-3": {
+    "name": "Fix it",
+    "week": 5,
+    "day": 4,
+    "day_title": "Fix your biggest miss",
+    "detail": "5-shot groups, one cause at a time. Change one thing, shoot a group, judge it.",
+    "shots": 40,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Fault finding"
+    ]
+  },
+  "5-5-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 5,
+    "day": 5,
+    "day_title": "Timed, rapid, transitions (Pardini)",
+    "detail": "Case the Pardini first. Then ten unhurried live shots on the air pistol to finish, each one called.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "5-6-2": {
+    "name": "Simulation",
+    "week": 5,
+    "day": 6,
+    "day_title": "Half match and series review",
+    "detail": "Four 10-shot series, 10 minutes each, whole rings.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match simulation"
+    ]
+  },
+  "5-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 5,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: twenty easy shots on the air pistol, just the routine. Then a look at the journal's trend and group size.",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:5-7-2": {
+    "name": "Match",
+    "week": 5,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "6-1-2": {
+    "name": "Eight-second strings",
+    "week": 6,
+    "day": 1,
+    "day_title": "Let-down discipline",
+    "detail": "Four 10-shot strings. Count 8 seconds from settling. Not broken by then: let down and restart. Track the share of shots broken inside 8 seconds.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Hold time",
+      "Let-downs"
+    ]
+  },
+  "6-2-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 6,
+    "day": 2,
+    "day_title": "Hold and trigger (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol under the same rule: not broken in 8 seconds, let down and start again.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Let-downs"
+    ]
+  },
+  "6-3-2": {
+    "name": "Match-pace series",
+    "week": 6,
+    "day": 3,
+    "day_title": "Series at match pace",
+    "detail": "Four 10-shot series, 12 minutes each, on a clock. Score every series. Aim for the worst series within 3 points of your best.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match pace",
+      "Series"
+    ]
+  },
+  "6-4-3": {
+    "name": "Fix it",
+    "week": 6,
+    "day": 4,
+    "day_title": "Fix your biggest miss",
+    "detail": "5-shot groups, one cause at a time. Change one thing, shoot a group, judge it.",
+    "shots": 40,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Fault finding"
+    ]
+  },
+  "6-5-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 6,
+    "day": 5,
+    "day_title": "Timed, rapid, transitions (Pardini)",
+    "detail": "Case the Pardini first. Then ten unhurried live shots on the air pistol to finish, each one called.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "6-6-2": {
+    "name": "Simulation",
+    "week": 6,
+    "day": 6,
+    "day_title": "Half match and series review",
+    "detail": "Four 10-shot series, 10 minutes each, whole rings.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match simulation"
+    ]
+  },
+  "6-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 6,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: twenty easy shots on the air pistol, just the routine. Then a look at the journal's trend and group size.",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:6-7-2": {
+    "name": "Match",
+    "week": 6,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "7-1-2": {
+    "name": "Eight-second strings",
+    "week": 7,
+    "day": 1,
+    "day_title": "Let-down discipline",
+    "detail": "Four 10-shot strings. Count 8 seconds from settling. Not broken by then: let down and restart. Track the share of shots broken inside 8 seconds.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Hold time",
+      "Let-downs"
+    ]
+  },
+  "7-2-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 7,
+    "day": 2,
+    "day_title": "Hold and trigger (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol under the same rule: not broken in 8 seconds, let down and start again.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Let-downs"
+    ]
+  },
+  "7-3-2": {
+    "name": "Match-pace series",
+    "week": 7,
+    "day": 3,
+    "day_title": "Series at match pace",
+    "detail": "Four 10-shot series, 12 minutes each, on a clock. Score every series. Aim for the worst series within 3 points of your best.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match pace",
+      "Series"
+    ]
+  },
+  "7-4-3": {
+    "name": "Fix it",
+    "week": 7,
+    "day": 4,
+    "day_title": "Fix your biggest miss",
+    "detail": "5-shot groups, one cause at a time. Change one thing, shoot a group, judge it.",
+    "shots": 40,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Fault finding"
+    ]
+  },
+  "7-5-4": {
+    "name": "Air pistol (FWB 65)",
+    "week": 7,
+    "day": 5,
+    "day_title": "Timed, rapid, transitions (Pardini)",
+    "detail": "Case the Pardini first. Then ten unhurried live shots on the air pistol to finish, each one called.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "7-6-2": {
+    "name": "Simulation",
+    "week": 7,
+    "day": 6,
+    "day_title": "Half match and series review",
+    "detail": "Four 10-shot series, 10 minutes each, whole rings.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match simulation"
+    ]
+  },
+  "7-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 7,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: twenty easy shots on the air pistol, just the routine. Then a look at the journal's trend and group size.",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:7-7-2": {
+    "name": "Match",
+    "week": 7,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "8-1-2": {
+    "name": "Strict series",
+    "week": 8,
+    "day": 1,
+    "day_title": "Match pace, strict",
+    "detail": "Three 10-shot series, 12 minutes each by the clock. Out of time scores zero.",
+    "shots": 30,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match pace",
+      "Series"
+    ]
+  },
+  "8-2-3": {
+    "name": "Air pistol (FWB 65)",
+    "week": 8,
+    "day": 2,
+    "day_title": "Bullseye stage run (Pardini)",
+    "detail": "Case the Pardini first. Then ten slow live shots on the air pistol. Call each one good or bad before Spotter scores it.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "8-3-2": {
+    "name": "Make-it",
+    "week": 8,
+    "day": 3,
+    "day_title": "Make-it series",
+    "detail": "5-shot series. Set the target to your recent 5-shot average plus one ring. Miss it and the series starts again. Stop after 40 minutes and count your attempts.",
+    "shots": 30,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Pressure"
+    ]
+  },
+  "8-4-2": {
+    "name": "Cold series",
+    "week": 8,
+    "day": 4,
+    "day_title": "Cold starts",
+    "detail": "Six 5-shot series. Put the gun down for 3 minutes between each, then start cold. The first shot counts.",
+    "shots": 30,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Cold starts"
+    ]
+  },
+  "8-5-3": {
+    "name": "Air pistol (FWB 65)",
+    "week": 8,
+    "day": 5,
+    "day_title": "Rhythm and stakes (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol with the distraction still on. No sighters: the first shot counts.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Pressure"
+    ]
+  },
+  "8-6-2": {
+    "name": "Match",
+    "week": 8,
+    "day": 6,
+    "day_title": "Full match",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "8-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 8,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: ten easy shots on the air pistol, the same routine, nothing at stake.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:8-7-2": {
+    "name": "Match",
+    "week": 8,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "9-1-2": {
+    "name": "Strict series",
+    "week": 9,
+    "day": 1,
+    "day_title": "Match pace, strict",
+    "detail": "Four 10-shot series, 12 minutes each by the clock. Out of time scores zero.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match pace",
+      "Series"
+    ]
+  },
+  "9-2-3": {
+    "name": "Air pistol (FWB 65)",
+    "week": 9,
+    "day": 2,
+    "day_title": "Bullseye stage run (Pardini)",
+    "detail": "Case the Pardini first. Then ten slow live shots on the air pistol. Call each one good or bad before Spotter scores it.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "9-3-2": {
+    "name": "Make-it",
+    "week": 9,
+    "day": 3,
+    "day_title": "Make-it series",
+    "detail": "5-shot series. Set the target to your recent 5-shot average plus one ring. Miss it and the series starts again. Stop after 40 minutes and count your attempts.",
+    "shots": 40,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Pressure"
+    ]
+  },
+  "9-4-2": {
+    "name": "Cold series",
+    "week": 9,
+    "day": 4,
+    "day_title": "Cold starts",
+    "detail": "Eight 5-shot series. Put the gun down for 3 minutes between each, then start cold. The first shot counts.",
+    "shots": 40,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Cold starts"
+    ]
+  },
+  "9-5-3": {
+    "name": "Air pistol (FWB 65)",
+    "week": 9,
+    "day": 5,
+    "day_title": "Rhythm and stakes (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol with the distraction still on. No sighters: the first shot counts.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Pressure"
+    ]
+  },
+  "9-6-2": {
+    "name": "Match",
+    "week": 9,
+    "day": 6,
+    "day_title": "Full match",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "9-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 9,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: twenty easy shots on the air pistol, the same routine, nothing at stake.",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:9-7-2": {
+    "name": "Match",
+    "week": 9,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "10-1-2": {
+    "name": "Strict series",
+    "week": 10,
+    "day": 1,
+    "day_title": "Match pace, strict",
+    "detail": "Four 10-shot series, 12 minutes each by the clock. Out of time scores zero.",
+    "shots": 40,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Match pace",
+      "Series"
+    ]
+  },
+  "10-2-3": {
+    "name": "Air pistol (FWB 65)",
+    "week": 10,
+    "day": 2,
+    "day_title": "Bullseye stage run (Pardini)",
+    "detail": "Case the Pardini first. Then ten slow live shots on the air pistol. Call each one good or bad before Spotter scores it.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "10-3-2": {
+    "name": "Make-it",
+    "week": 10,
+    "day": 3,
+    "day_title": "Make-it series",
+    "detail": "5-shot series. Set the target to your recent 5-shot average plus one ring. Miss it and the series starts again. Stop after 40 minutes and count your attempts.",
+    "shots": 40,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Pressure"
+    ]
+  },
+  "10-4-2": {
+    "name": "Cold series",
+    "week": 10,
+    "day": 4,
+    "day_title": "Cold starts",
+    "detail": "Eight 5-shot series. Put the gun down for 3 minutes between each, then start cold. The first shot counts.",
+    "shots": 40,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Cold starts"
+    ]
+  },
+  "10-5-3": {
+    "name": "Air pistol (FWB 65)",
+    "week": 10,
+    "day": 5,
+    "day_title": "Rhythm and stakes (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol with the distraction still on. No sighters: the first shot counts.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Pressure"
+    ]
+  },
+  "10-6-2": {
+    "name": "Match",
+    "week": 10,
+    "day": 6,
+    "day_title": "Full match",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "10-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 10,
+    "day": 7,
+    "day_title": "Range day or home lane",
+    "detail": "No range today: twenty easy shots on the air pistol, the same routine, nothing at stake.",
+    "shots": 20,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "match:10-7-2": {
+    "name": "Match",
+    "week": 10,
+    "day": 7,
+    "day_title": "Match day",
+    "detail": "Start a Match in Spotter: sighting 15 minutes, then 60 shots in 75 minutes. Do not stop to fix anything.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "11-1-2": {
+    "name": "Groups",
+    "week": 11,
+    "day": 1,
+    "day_title": "Sharpen: groups at match pace",
+    "detail": "5-shot groups at match pace, each shot called.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Groups",
+      "Match pace"
+    ]
+  },
+  "11-2-2": {
+    "name": "Air pistol (FWB 65)",
+    "week": 11,
+    "day": 2,
+    "day_title": "Slow fire (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol, the same routine, each one called.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "11-3-2": {
+    "name": "Make-it",
+    "week": 11,
+    "day": 3,
+    "day_title": "Make-it series",
+    "detail": "5-shot series. Hit your target or restart. Stop after 30 minutes.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Pressure"
+    ]
+  },
+  "11-4-2": {
+    "name": "Cold series",
+    "week": 11,
+    "day": 4,
+    "day_title": "Cold starts",
+    "detail": "Four 5-shot series, 3 minutes apart, each started cold.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Cold starts"
+    ]
+  },
+  "11-5-3": {
+    "name": "Air pistol (FWB 65)",
+    "week": 11,
+    "day": 5,
+    "day_title": "Timed and rapid (Pardini)",
+    "detail": "Case the Pardini first. Then ten smooth live shots on the air pistol.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "11-6-2": {
+    "name": "Match",
+    "week": 11,
+    "day": 6,
+    "day_title": "Full match",
+    "detail": "Start a Match: 15 minutes sighting, 60 shots in 75 minutes.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "11-7-1": {
+    "name": "Easy shots",
+    "week": 11,
+    "day": 7,
+    "day_title": "Easy lane",
+    "detail": "Ten easy shots on the air pistol, just the routine. Stop there, even if it feels good.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  },
+  "12-1-2": {
+    "name": "Groups",
+    "week": 12,
+    "day": 1,
+    "day_title": "Sharpen: groups at match pace",
+    "detail": "5-shot groups at match pace, each shot called.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Groups",
+      "Match pace"
+    ]
+  },
+  "12-2-2": {
+    "name": "Air pistol (FWB 65)",
+    "week": 12,
+    "day": 2,
+    "day_title": "Slow fire (Pardini)",
+    "detail": "Case the Pardini first. Then ten live shots on the air pistol, the same routine, each one called.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "12-3-2": {
+    "name": "Make-it",
+    "week": 12,
+    "day": 3,
+    "day_title": "Make-it series",
+    "detail": "5-shot series. Hit your target or restart. Stop after 30 minutes.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Pressure"
+    ]
+  },
+  "12-4-2": {
+    "name": "Cold series",
+    "week": 12,
+    "day": 4,
+    "day_title": "Cold starts",
+    "detail": "Four 5-shot series, 3 minutes apart, each started cold.",
+    "shots": 20,
+    "per_card": 10,
+    "group": 5,
+    "course": null,
+    "tags": [
+      "Cold starts"
+    ]
+  },
+  "12-5-3": {
+    "name": "Air pistol (FWB 65)",
+    "week": 12,
+    "day": 5,
+    "day_title": "Timed and rapid (Pardini)",
+    "detail": "Case the Pardini first. Then ten smooth live shots on the air pistol.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Called shots"
+    ]
+  },
+  "12-6-2": {
+    "name": "Match",
+    "week": 12,
+    "day": 6,
+    "day_title": "Test match",
+    "detail": "Match in Spotter: 15 minutes sighting, 60 shots in 75 minutes. Give yourself the same conditions as the baseline.",
+    "shots": 60,
+    "per_card": 10,
+    "group": null,
+    "course": "match",
+    "tags": [
+      "Match simulation",
+      "Full match"
+    ]
+  },
+  "12-7-2": {
+    "name": "Otherwise: home lane",
+    "week": 12,
+    "day": 7,
+    "day_title": "Bullseye benchmark",
+    "detail": "No range: ten easy shots on the air pistol to close the plan.",
+    "shots": 10,
+    "per_card": 10,
+    "group": null,
+    "course": null,
+    "tags": [
+      "Easy lane"
+    ]
+  }
+}

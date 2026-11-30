@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_203106) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -99,29 +99,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_203106) do
     t.index ["user_id"], name: "index_pellets_on_user_id"
   end
 
-  create_table "plan_enrollments", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.date "started_on", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.text "schedule"
-    t.json "match_days", default: [], null: false
-    t.index ["user_id"], name: "index_plan_enrollments_on_user_id", unique: true
-  end
-
-  create_table "plan_workouts", force: :cascade do |t|
-    t.integer "plan_enrollment_id", null: false
-    t.integer "week", null: false
-    t.integer "day", null: false
-    t.datetime "completed_at"
-    t.text "note"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "share_error"
-    t.index ["plan_enrollment_id", "week", "day"], name: "index_plan_workouts_on_plan_enrollment_id_and_week_and_day", unique: true
-    t.index ["plan_enrollment_id"], name: "index_plan_workouts_on_plan_enrollment_id"
-  end
-
   create_table "practice_sessions", force: :cascade do |t|
     t.string "engine_session_id", null: false
     t.string "target", default: "pistol", null: false
@@ -155,11 +132,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_203106) do
     t.integer "plan_day"
     t.integer "plan_block"
     t.integer "group_of"
+    t.integer "site_block_id"
+    t.json "site_block"
+    t.datetime "site_sent_at"
+    t.string "site_sent_digest"
+    t.json "site_sent_result"
+    t.string "site_send_error"
+    t.json "plan_copy"
     t.index ["engine_session_id"], name: "index_practice_sessions_on_engine_session_id", unique: true
     t.index ["gun_id"], name: "index_practice_sessions_on_gun_id"
     t.index ["pellet_id"], name: "index_practice_sessions_on_pellet_id"
     t.index ["plan_week", "plan_day"], name: "index_practice_sessions_on_plan_week_and_plan_day"
     t.index ["run_token"], name: "index_practice_sessions_on_run_token", unique: true
+    t.index ["site_block_id"], name: "index_practice_sessions_on_site_block_id"
     t.index ["user_id"], name: "index_practice_sessions_on_user_id"
   end
 
@@ -290,7 +275,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_203106) do
     t.string "personality"
     t.string "cso_api_key"
     t.string "share_colors"
-    t.string "setup_plan_block"
+    t.json "setup_site_block"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
@@ -302,8 +287,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_203106) do
   add_foreign_key "guns", "users"
   add_foreign_key "hold_drills", "users"
   add_foreign_key "pellets", "users"
-  add_foreign_key "plan_enrollments", "users"
-  add_foreign_key "plan_workouts", "plan_enrollments"
   add_foreign_key "practice_sessions", "guns"
   add_foreign_key "practice_sessions", "pellets"
   add_foreign_key "practice_sessions", "users"

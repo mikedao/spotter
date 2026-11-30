@@ -30,9 +30,10 @@ RSpec.describe Journal do
   it "leaves training-plan drills out of the numbers, but counts plan match simulations and still lists every session" do
     sessions([ 540, 552, 558, 546 ])
     drill, baseline, match, _plain = user.practice_sessions.order(:started_at).to_a
-    drill.update!(plan_week: 1, plan_day: 1, plan_block: 2)      # Slow groups: a drill
-    baseline.update!(plan_week: 1, plan_day: 6, plan_block: 2)   # Baseline simulation (Match simulation)
-    match.update!(plan_week: 9, plan_day: 6, plan_block: 2)      # Full match
+    simulation = ->(name) { { "name" => name, "tags" => [ "Match simulation" ] } }
+    drill.update!(plan_week: 1, plan_day: 1, plan_block: 2, plan_copy: { "name" => "Slow groups", "tags" => [ "Groups" ] })   # a drill
+    baseline.update!(plan_week: 1, plan_day: 6, plan_block: 2, plan_copy: simulation.("Simulation"))
+    match.update!(plan_week: 9, plan_day: 6, plan_block: 2, plan_copy: simulation.("Full match"))
 
     j = described_class.new(user)
     expect(j.summaries.size).to eq(4)
