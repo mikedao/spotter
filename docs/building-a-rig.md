@@ -35,6 +35,15 @@ least to buy to the most to set up:
 | Extra to buy | nothing | nothing, if you have a phone | an active USB extension cable | a Pi 3, SD card, power bank |
 | Status | works | works | **not tried yet** | the developer's rig |
 
+> **The camera works best on a Raspberry Pi or a Linux computer.** Only there
+> can Spotter lock the webcam's focus, exposure, gain and white balance and tune
+> them to your rig (`camtune.py`). On the developer's C920 that sharpened the
+> ring fit about four times over the camera's automatics. A Mac can't set these
+> at all, so the camera keeps adjusting itself and you rely on steady lighting.
+> Windows could in principle, with coarser exposure steps, but Spotter doesn't
+> support it yet. If your laptop is a Mac or Windows, Rig D puts a Pi between it
+> and the camera.
+
 Then follow the steps every rig shares, starting with
 [Mount the camera](#1-mount-the-camera).
 

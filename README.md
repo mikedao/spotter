@@ -160,8 +160,9 @@ from parts to a passing camera check.
   focus, exposure, gain and white balance against a clean card, scores every
   setting with the engine, and saves the best as a profile for that camera
   (`pi/cameras/`). On the C920 it took the edge fit from 0.26 px on its
-  automatics to 0.06 px. Needs the camera on a Pi or a Linux machine: macOS
-  can't set a webcam's controls.
+  automatics to 0.06 px. **The camera works best connected to a Raspberry Pi
+  or a Linux machine**, the only places these controls can be set: macOS can't
+  set a webcam's controls at all, and Windows isn't supported for it yet.
 - **Or stream it:** a Raspberry Pi 3 at the target streams the camera over Wi-Fi
   (`http://spotter.local:8080/stream`), and the computer at the firing line
   runs everything else. One `sudo ./install.sh` on the Pi sets it up, and the
