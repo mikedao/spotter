@@ -160,7 +160,7 @@ brew install python@3.13 && voice/setup.sh
 #  voice/.venv/bin/python voice/speak.py piece --voice af_heart --speed 0.8 "ready"   # CompetitiveShooter.org's training cues (its bin/export-voice-cues): another speed is cached apart, as <slug>@0.8.wav
 
 # web: Ruby 4.0.9 (rbenv; web/.ruby-version), SQLite
-cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 485 examples, 0 failures
+cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 446 examples, 0 failures (2026-11-30)
 bin/rails spotter:tls                            # https for the laptop's mic (trust storage/tls/spotter-ca.pem there)
 bin/dev                                          # http://localhost:3000 (+ https :3443), sign up (username + PIN)
 ```
@@ -667,29 +667,28 @@ from there). The user commits; don't commit unless asked.
   imports once. Their check measures from the pellet CENTRE (ISSF gauge); ours is
   at most ~0.1 more generous - inside the tolerance. The name "Shotmetrix" may only
   describe that we produce their codes (their NOTICE).
-- **Sharing to CompetitiveShooter.org** (2026-11-20; fl-shooters' API keys + `POST /api/v1/posts`,
-  see `../fl-shooters/docs/plans/api-posting.md`). The shooter's choices: a PREVIEW then Post (never
-  automatic), all four pictures, and a "day of training" = sessions TICKED BY HAND on the journal.
-  `ShareSet` (one or more finished sessions, one target type; counted as the session pages count),
-  `SharePicture::{Hero,Scorecard,Stats,Cards}` draw SVG in fl-shooters' look (`ShareColorway` and
-  `ShareSvg` are copies of theirs - keep in step (2026-11-23: all their themes, in Dark / Light / Bold rows,
-  `ColorwayPickerComponent`; Spotter keeps "midnight" as its default; `highlight` for anything drawn straight on
-  the background, `accent` only under `on_accent`; shots fall back to blue where the accent vanishes on the black
-  or the paper; spec/models/share_colorway_spec.rb checks contrast and that no fl-shooters theme is missing); the hero's band is their
-  `target_share_controller.js#drawBand` redrawn as SVG), turned into JPEG by **`rsvg-convert`** (not
-  libvips' svgload: image_processing blocks it process-wide as untrusted, and unblocking it would let
-  Active Storage read SVGs) then vips. Page: `/share/new?session_ids[]=..` (`SharesController`,
-  `share_preview_controller.js` recolors the previews in place), from the session's Export card and the
-  journal's tick boxes. `CompetitiveShooter` posts with `users.cso_api_key` (Settings; stored plain - a
-  one-device SQLite app, revocable on their site), via "Spotter"; each post is a `SharedPost`, linked on
-  the session. Limits are theirs: 4 pictures, 3 topics (`CompetitiveShooter::TOPICS`, from their
-  /developers list - a new topic there needs adding here), 10 posts an hour. Pictures say "Scored by
-  Spotter" with Spotter's own mark, never the site's logo (their `via` rules forbid posing as the site).
-  NOT yet posted for real (specs stub the API).
-  The training-plan day's post composer (`/plan/W/D/share`, `PlanDayShare`, `PlanDayPicture`,
-  `PlanProgressPicture`) went with Spotter's own plan on 2026-11-30 (below); `SharePicture::Groups` stays for any
-  session shot in groups (`group_of`): each 5-shot group framed on itself, widest pair drawn, best outlined, no
-  ring total (the shooter: "the scores aren't accurate for group training").
+- **Sessions on CompetitiveShooter.org; the site shares them (2026-11-30, decided with the user one at a time,
+  `../fl-shooters/docs/plans/spotter-sessions.md`).** Spotter no longer draws or posts pictures: a session goes to
+  the site WHOLE (`POST /api/v1/air_sessions`, `CompetitiveShooter#send_session!`; target, kind, start, time,
+  whole rings or decimals, series size, `group_of`, exercises, gun and pellet names and lot, every pellet fired,
+  the plan block if any, and each card's competition shots as called: y DOWN, an inner-ten 10 is "X", out of time
+  is "0" with `penalized: true` at its place, a match's `series`). The site keeps it on a private page and draws
+  the pictures there (its `AirSharePicture` is a port of the `ShareSet`/`SharePicture` that lived here, with the
+  site's mark and a "Scored by Spotter" credit). Which sessions go: a plan session by itself (as before), any
+  other only once the shooter presses "Send to the site" on its page (`practice_sessions.site_wanted`), and both
+  are kept in step after that (`SiteSessionSender`, renamed from `SitePlanSender`: on a thread, inline in tests,
+  when it ends, after any shot change on review, after a Continue, digest-skipped when unchanged).
+  `SiteSessionComponent` on the Export card: "On CompetitiveShooter.org ✓" with a link (`site_url`), or why not,
+  "Send to the site" / "Send again" (`site_send`), and "Share on CompetitiveShooter.org" (`site_share`: sends it if
+  it changed, then redirects the browser to the site's share page, `site_share_url`; Turbo off for that form, the
+  page is another host). Deleting works from either side: the site answers 410 for a session the shooter deleted
+  there (`CompetitiveShooter::Gone`), which sets `site_deleted_at` and stops automatic sends until "Send again"
+  (sent with `restore: true`); deleting a session here deletes it there (`delete_session!` on a thread, only if
+  it was ever sent, a 404 is fine). Taken out the same day: `SharesController` and `/share`, `ShareSet`,
+  `SharePicture::*`, `ShareSvg`, `ShareColorway`, `ColorwayPickerComponent`, `share_preview_controller.js`,
+  `CompetitiveShooter#post!`/`#send_result!` and its topics, and the Journal's tick-to-share column. The
+  `shared_posts` table (7 posts made from 2026-11-20 on, `SharedPost` kept as a bare model so deleting a user
+  still works) and `users.share_colors` stay in the database, unread.
 - **Session report / PDF** (2026-11-12): `/practice/:id/report` (Export card),
   `layout "report"`: paper, LIGHT ONLY (no dark: classes), no app menu; "Save as
   PDF" = the browser's print dialog (`print_controller.js`), no PDF gem - targets
@@ -754,14 +753,15 @@ from there). The user commits; don't commit unless asked.
   `docs/plans/training-plans.md` "The Spotter link"):** every training plan lives on the site and Spotter only
   runs its AIR blocks through the camera; everything else in a day (dry fire, holds, timers, rest, moving days) is
   done on the site. `CompetitiveShooter#training_days` / `#send_result!` (the key must be ticked for the training
-  plan there too), `SitePlan` (the week through today in one read, cached 2 min, a site out of reach remembered 1
+  plan there too; since 2026-11-30 the shots go with the whole session, `#send_session!` with `block_id`, see
+  "Sessions on CompetitiveShooter.org" above), `SitePlan` (the week through today in one read, cached 2 min, a site out of reach remembered 1
   min; `Day`, `Block` with `per_card` 10, `group` 5 for 5-shot series, `course` "match" for `air_match_simulation`;
   `scored: false` = "Shoot the white", blank paper, never offered), `SitePlanTodayComponent` at the top of Practice
   and on `/plan` once a key is in (today's runnable air blocks, "Start the session" -> `setup_path(site_block:)`,
   held on `users.setup_site_block`), the Start step's plan option (`PlanChoice.from_site`; `mode=plan`, its own
   choice under "What are you shooting?", "Shots per card" and "Groups" follow the choice,
   `start_choice_controller.js`, spec/system/plan_start), `practice_sessions.site_block_id` + `site_block` (a copy,
-  so the page reads the same offline), `SitePlanSender` (on a thread, inline in tests: when a linked session ends,
+  so the page reads the same offline), `SitePlanSender` (since 2026-11-30 `SiteSessionSender`; on a thread, inline in tests: when a linked session ends,
   after any shot change on review, after a Continue; digest-skipped when unchanged; shots as called, sighters and
   unscored out, out of time = "0", y flipped DOWN, session id = `engine_session_id`), `SitePlanBlockComponent`
   (instructions + "Sent to your plan: 20 of 20 shots" or why not, "Send again" = `site_send`),
@@ -769,8 +769,8 @@ from there). The user commits; don't commit unless asked.
   sent inline = `site_link`). `/plan` (menu "Training plan", `TrainingPlansController`): today's work and the way to
   the whole plan there with a key; without one, where plans live and the three steps to connect. The Journal
   leaves plan sessions out of its numbers and charts unless they are match simulations (`SessionSummary#counted?`,
-  `plan_session?`); they stay in the Sessions table, marked. Not built: removing a sent session from the site when
-  it is deleted here.
+  `plan_session?`); they stay in the Sessions table, marked. Deleting a sent session here deletes it on the site
+  (2026-11-30, `SiteSessionSender.delete_later`).
 - **Spotter's own plan, 2026-11-19 to 2026-11-30, taken out** (decision 6 of "The Spotter link"): a 12-week
   `config/training_plan.yml` with a calendar at `/plan` (swaps, "Rest instead", "Make it a match"), day pages with
   ticks, notes, timers and a post composer, `PlanEnrollment` / `PlanWorkout`. All of it is gone (git history has

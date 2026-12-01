@@ -6,7 +6,7 @@ require "rails_helper"
 RSpec.describe "The training plan on CompetitiveShooter.org" do
   let(:user) { create(:user, cso_api_key: SitePlanHelpers::KEY) }
   let(:today) { Time.zone.today }
-  let!(:sent) { stub_site_results(answer: { "done" => true }) }
+  let!(:sent) { stub_site_sessions(block: { "done" => true }) }
 
   before { sign_in(user) }
 
@@ -117,18 +117,18 @@ RSpec.describe "The training plan on CompetitiveShooter.org" do
     end
 
     it "says why it wasn't sent, and sends again on request" do
-      allow_any_instance_of(CompetitiveShooter).to receive(:send_result!).and_raise(CompetitiveShooter::Error, "That block isn't in your plan on CompetitiveShooter.org any more.")
+      allow_any_instance_of(CompetitiveShooter).to receive(:send_session!).and_raise(CompetitiveShooter::Error, "CompetitiveShooter.org said: the plan is gone.")
       session.update!(status: "ended", ended_at: Time.current)
 
       get practice_session_path(session)
-      expect(page).to include("Not sent to your plan: That block isn't in your plan", "Send again")
+      expect(page).to include("Not sent to your plan: CompetitiveShooter.org said: the plan is gone.", "Send again")
 
       post site_send_practice_session_path(session)
-      expect(flash[:alert]).to include("isn't in your plan")
+      expect(flash[:alert]).to include("the plan is gone")
 
-      stub_site_results
+      stub_site_sessions
       post site_send_practice_session_path(session)
-      expect(flash[:notice]).to eq("Sent to your plan.")
+      expect(flash[:notice]).to eq("Sent to CompetitiveShooter.org.")
       expect(session.reload.site_send_error).to be_nil
     end
   end

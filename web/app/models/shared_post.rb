@@ -1,10 +1,6 @@
-# A post made on CompetitiveShooter.org's feed from Spotter: which sessions it
-# showed and where it is, so a session page can link to it.
+# A post Spotter made on CompetitiveShooter.org's feed before the site took sharing over
+# (2026-11-30, fl-shooters docs/plans/spotter-sessions.md, decision 3). Nothing makes or shows them
+# now; the rows stay as a record, and go with their user.
 class SharedPost < ApplicationRecord
   belongs_to :user
-
-  scope :newest_first, -> { order(created_at: :desc) }
-
-  # The posts that showed this session (alone or with others).
-  def self.showing(session) = newest_first.select { it.session_ids.include?(session.id) }
 end

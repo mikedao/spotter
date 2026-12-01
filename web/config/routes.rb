@@ -30,7 +30,8 @@ Rails.application.routes.draw do
     post :stop, on: :member
     patch :diary, on: :member        # the session diary: exercises, problems, fixes, learned
     patch :site_link, on: :member    # count a finished session for a block of the plan on CompetitiveShooter.org, after the fact
-    post :site_send, on: :member     # send its shots to that block again
+    post :site_send, on: :member     # send it to CompetitiveShooter.org (again), with restore after the site deleted it
+    post :site_share, on: :member    # send it if needed, then open its share page on the site
     post :start_match, on: :member   # end a match's sighting time early
     post :refind, on: :member        # the camera got bumped: re-locate the target
     post :pause_scoring, on: :member   # changing cards: score nothing until resumed
@@ -62,12 +63,6 @@ Rails.application.routes.draw do
   # The journal: trends across sessions, against the shooter's goal.
   resource :journal, only: %i[ show update ] do
     get :report   # the journal as a printable progress report (Save as PDF)
-  end
-
-  # Posting finished sessions to CompetitiveShooter.org (?session_ids[]=...): a preview
-  # of the pictures, then Post.
-  resource :share, only: %i[ new create ] do
-    get :picture   # one picture as it will be posted (?kind=hero|scorecard|stats|cards)
   end
 
   # Gear: the shooter's guns and pellets (one per lot), picked per session.

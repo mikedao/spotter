@@ -28,8 +28,8 @@ class Shot < ApplicationRecord
 
   validates :status, inclusion: { in: STATUSES }
 
-  # A call, a plotted capture or a deleted shot on a finished session shot for the site's plan
-  # changes what was sent: send it again (SitePlanSender skips it when nothing changed).
+  # A call, a plotted capture or a deleted shot on a finished session sent to CompetitiveShooter.org
+  # changes what was sent: send it again (SiteSessionSender skips it when nothing changed).
   after_commit :resend_to_site, on: %i[ update destroy ]
 
   def found_by = FOUND_BY.fetch(trigger, "seen")
@@ -140,7 +140,7 @@ class Shot < ApplicationRecord
   private
     def resend_to_site
       session = card&.practice_session
-      SitePlanSender.later(session) if session&.site_linked?
+      SiteSessionSender.later(session) if session
     end
 
     # In a match or final: the stage of the scored shot before it (or after it,

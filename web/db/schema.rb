@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_200000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -139,6 +139,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
     t.json "site_sent_result"
     t.string "site_send_error"
     t.json "plan_copy"
+    t.boolean "site_wanted", default: false, null: false
+    t.string "site_url"
+    t.string "site_share_url"
+    t.datetime "site_deleted_at"
     t.index ["engine_session_id"], name: "index_practice_sessions_on_engine_session_id", unique: true
     t.index ["gun_id"], name: "index_practice_sessions_on_gun_id"
     t.index ["pellet_id"], name: "index_practice_sessions_on_pellet_id"
@@ -274,8 +278,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
     t.json "trigger_levels"
     t.string "personality"
     t.string "cso_api_key"
-    t.string "share_colors"
     t.json "setup_site_block"
+    t.string "share_colors"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end

@@ -12,7 +12,7 @@ RSpec.describe "The Training plan page", type: :request do
   it "says where plans live and how to connect, without a key" do
     get training_plan_path
     expect(page).to include("Training plans live on CompetitiveShooter.org", "https://competitiveshooter.org/training",
-                            "both boxes ticked", settings_path)
+                            "Read your training plan and send air scores", settings_path)
     expect(page).not_to include("Spotter's earlier plan")
   end
 

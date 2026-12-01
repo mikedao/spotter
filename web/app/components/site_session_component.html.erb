@@ -1,0 +1,25 @@
+<div id="site" class="mt-4 space-y-3 border-t border-gray-200 pt-4 dark:border-gray-800" data-site-session>
+  <% words, tone = status %>
+  <p class="text-sm font-medium <%= tone_class(tone) %>" data-site-session-status>
+    <%= words %>
+    <% if on_site? %>
+      <%= link_to "See it there", session.site_url, class: "ml-1 text-blue-700 underline dark:text-blue-300", target: "_blank", rel: "noopener" %>
+    <% end %>
+    <% unless connected? %>
+      <%= link_to "Settings", helpers.settings_path, class: "ml-1 text-blue-700 underline dark:text-blue-300" %>
+    <% end %>
+  </p>
+  <% if block_error.present? && !deleted? %>
+    <p class="text-sm text-gray-600 dark:text-gray-300">Kept on the site, but not counted for your plan: <%= block_error %></p>
+  <% end %>
+  <% if connected? %>
+    <div class="flex flex-wrap gap-3">
+      <% if shareable? %>
+        <%= render(ButtonComponent.new(href: helpers.site_share_practice_session_path(session), method: :post, form: { data: { turbo: false } })) { "Share on CompetitiveShooter.org" } %>
+      <% end %>
+      <% if send? %>
+        <%= render(ButtonComponent.new(href: helpers.site_send_practice_session_path(session), method: :post, variant: :secondary)) { send_label } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

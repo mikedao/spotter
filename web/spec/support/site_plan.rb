@@ -1,5 +1,5 @@
-# Stands in for CompetitiveShooter.org's training plan API (SitePlan, SitePlanSender):
-# the days it answers, and every result sent to it.
+# Stands in for CompetitiveShooter.org's training plan and sessions API (SitePlan, SiteSessionSender):
+# the days it answers, and every session sent to it.
 module SitePlanHelpers
   KEY = "csk_#{'a' * 32}".freeze
 
@@ -28,16 +28,30 @@ module SitePlanHelpers
     end
   end
 
-  # Every send_result! lands in the returned list; the site answers `answer`, or raises `error`.
-  def stub_site_results(answer: { "done" => false, "day_done" => false }, error: nil)
+  # Every send_session! lands in the returned list (its body); the site answers where the session
+  # lives, with `block` merged into the block's part when one was named, or raises `error` (a message,
+  # or an exception such as CompetitiveShooter::Gone.new("…")).
+  def stub_site_sessions(block: { "done" => false, "day_done" => false }, error: nil)
     sent = []
-    allow_any_instance_of(CompetitiveShooter).to receive(:send_result!) do |_, **args|
-      raise CompetitiveShooter::Error, error if error
+    allow_any_instance_of(CompetitiveShooter).to receive(:send_session!) do |_, **body|
+      raise(error.is_a?(Exception) ? error : CompetitiveShooter::Error.new(error)) if error
 
-      sent << args
-      { "block_id" => args[:block_id], "recorded" => { "source" => "spotter", "shots" => args[:shots].size } }.merge(answer)
+      sent << body
+      answer = { "id" => "Ab3kQ9xz", "url" => "https://competitiveshooter.org/air_sessions/Ab3kQ9xz",
+                 "share_url" => "https://competitiveshooter.org/air_sessions/Ab3kQ9xz/share", "shots" => body[:cards].sum { it[:shots].size } }
+      if body[:block_id]
+        answer["block"] = { "id" => body[:block_id], "recorded" => { "source" => "spotter", "shots" => answer["shots"] } }.merge(block)
+      end
+      answer
     end
     sent
+  end
+
+  # Every delete_session! lands in the returned list (the session id).
+  def stub_site_deletes
+    deleted = []
+    allow_any_instance_of(CompetitiveShooter).to receive(:delete_session!) { |_, id| deleted << id; true }
+    deleted
   end
 end
 

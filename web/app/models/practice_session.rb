@@ -29,9 +29,11 @@ class PracticeSession < ApplicationRecord
   # Deleting a session takes its cards, shots, their pictures and the engine's
   # log with it. Never while its engine runs: stop it first.
   before_destroy :refuse_while_live, prepend: true   # before the cards go
-  # Shot for a block of the plan on CompetitiveShooter.org: its shots go there when it ends
-  # (again after a Continue). SitePlanSender skips a send with nothing new.
-  after_update_commit -> { SitePlanSender.later(self) }, if: -> { saved_change_to_ended_at? && ended_at.present? }
+  # Shot for a plan block on CompetitiveShooter.org, or sent there by the shooter: it goes there
+  # (again) when it ends and after a Continue. SiteSessionSender skips a send with nothing new.
+  after_update_commit -> { SiteSessionSender.later(self) }, if: -> { saved_change_to_ended_at? && ended_at.present? }
+  # Deleted here: deleted on CompetitiveShooter.org too, if it was sent there.
+  after_destroy_commit -> { SiteSessionSender.delete_later(self) }
   after_destroy_commit :remove_engine_log
 
   def target_spec = TargetSpec.fetch(target)

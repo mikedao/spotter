@@ -1,7 +1,7 @@
 class PracticeSessionsController < ApplicationController
   RECENT_SESSIONS = 5   # Practice lists these; the rest open under "Show all"
 
-  before_action :set_session, only: %i[ show update diary site_link site_send stop start_match refind pause_scoring resume_scoring resume trigger destroy ]
+  before_action :set_session, only: %i[ show update diary site_link site_send site_share stop start_match refind pause_scoring resume_scoring resume trigger destroy ]
 
   def index
     @sessions = Current.user.practice_sessions.newest_first.includes(:gun, :pellet, cards: :shots)
@@ -57,16 +57,42 @@ class PracticeSessionsController < ApplicationController
     end
 
     @session.link_to_site_block!(block)
-    sent = SitePlanSender.new(@session).call   # the shooter is waiting on this page: not on a thread
+    sent = SiteSessionSender.new(@session).call   # the shooter is waiting on this page: not on a thread
     redirect_to practice_session_path(@session), status: :see_other,
                 **(sent ? { notice: "Counted for the plan: #{block.name}." } : { alert: "Counted for #{block.name}, but not sent yet: #{@session.reload.site_send_error}" })
   end
 
-  # "Send again": the shots to the plan's block, now, even if nothing changed.
+  # "Send to the site" / "Send again": the whole session to CompetitiveShooter.org now, even if
+  # nothing changed (and back after it was deleted there); kept in step from then on.
   def site_send
-    sent = SitePlanSender.new(@session).call(force: true)
-    message = sent ? { notice: "Sent to your plan." } : { alert: "Not sent: #{@session.reload.site_send_error || "nothing to send"}" }
-    redirect_to practice_session_path(@session), status: :see_other, **message
+    return redirect_to(practice_session_path(@session), alert: "Finish the session first.", status: :see_other) if @session.live?
+
+    @session.update_columns(site_wanted: true)
+    sent = SiteSessionSender.new(@session).call(force: true)
+    message = if sent then { notice: "Sent to CompetitiveShooter.org." }
+    else { alert: "Not sent: #{@session.reload.site_send_error || "nothing to send"}" }
+    end
+    redirect_to practice_session_path(@session, anchor: "site"), status: :see_other, **message
+  end
+
+  # Share: the site draws and posts the pictures now (fl-shooters docs/plans/spotter-sessions.md,
+  # decision 3). The session goes there first if it isn't there as it stands, then the browser
+  # opens its share page on the site.
+  def site_share
+    return redirect_to(practice_session_path(@session), alert: "Finish the session first.", status: :see_other) if @session.live?
+
+    @session.update_columns(site_wanted: true)
+    sent = SiteSessionSender.new(@session).call
+    @session.reload
+    if @session.site_deleted_at
+      redirect_to practice_session_path(@session, anchor: "site"), status: :see_other,
+                  alert: "You deleted this session on CompetitiveShooter.org. Send it again first to share it."
+    elsif sent && @session.site_share_url.present?
+      redirect_to @session.site_share_url, allow_other_host: true, status: :see_other
+    else
+      redirect_to practice_session_path(@session, anchor: "site"), status: :see_other,
+                  alert: "Couldn't send it to CompetitiveShooter.org: #{@session.site_send_error || "nothing to share yet"}"
+    end
   end
 
   # The session's gun, pellets and gun adjustments - set at the start, changeable
