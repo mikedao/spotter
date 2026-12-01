@@ -16,7 +16,7 @@ RSpec.describe SiteSessionSender do
     pellet = create(:pellet, user:, name: "RWS Meisterkugeln", lot: "1234")
     session.update!(gun:, pellet:)
     late = create(:shot, card:, ring: 9, decimal_score: 9.4, x_mm: 3.0, y_mm: 4.0, fired_at: Time.zone.parse("2026-11-11 15:40"))
-    create(:shot, card:, ring: 10, inner_ten: true, decimal_score: 10.6, x_mm: 0.5, y_mm: -0.2, fired_at: Time.zone.parse("2026-11-11 15:35"))
+    create(:shot, card:, ring: 10, inner_ten: true, decimal_score: 10.6, x_mm: 0.5, y_mm: -0.2, fired_at: Time.zone.parse("2026-11-11 15:35:00.347"))
     create(:shot, card:, stage: "sighter", fired_at: Time.zone.parse("2026-11-11 15:32"))
     create(:shot, card:, status: "unscored", ring: nil, fired_at: Time.zone.parse("2026-11-11 15:33"))
     create(:shot, card: create(:card, practice_session: session), ring: 8, decimal_score: 8.1, x_mm: -9.0, y_mm: 9.0, fired_at: Time.zone.parse("2026-11-11 15:45"))
@@ -29,9 +29,9 @@ RSpec.describe SiteSessionSender do
                             whole_rings: true, series_size: 10, gun: "FWB", pellet: "RWS Meisterkugeln", lot: "1234", rounds_fired: 4, block_id: 813)
     expect(body).not_to have_key(:restore)
     expect(body[:cards]).to eq([
-      { shots: [ { value: "X", decimal: 10.6, at: "2026-11-11T20:35:00Z", x_mm: 0.5, y_mm: 0.2 },
-                 { value: "8", decimal: 8.7, at: "2026-11-11T20:40:00Z", x_mm: 3.0, y_mm: -4.0 } ] },
-      { shots: [ { value: "8", decimal: 8.1, at: "2026-11-11T20:45:00Z", x_mm: -9.0, y_mm: -9.0 } ] }
+      { shots: [ { value: "X", decimal: 10.6, at: "2026-11-11T20:35:00.347Z", x_mm: 0.5, y_mm: 0.2 },
+                 { value: "8", decimal: 8.7, at: "2026-11-11T20:40:00.000Z", x_mm: 3.0, y_mm: -4.0 } ] },
+      { shots: [ { value: "8", decimal: 8.1, at: "2026-11-11T20:45:00.000Z", x_mm: -9.0, y_mm: -9.0 } ] }
     ])
     expect(session.reload).to have_attributes(site_send_error: nil, site_sent_digest: be_present,
                                               site_url: "https://competitiveshooter.org/air_sessions/Ab3kQ9xz",
@@ -43,7 +43,7 @@ RSpec.describe SiteSessionSender do
     session.update_columns(course: "match", site_wanted: true)
     create(:shot, card:, penalty: "late", ring: 10, x_mm: 1.0, y_mm: 1.0, series: 2)
     described_class.new(session.reload).call
-    expect(sent.sole[:cards].first[:shots].first).to eq(value: "0", penalized: true, at: card.shots.first.fired_at.utc.iso8601, x_mm: 1.0, y_mm: -1.0, series: 2)
+    expect(sent.sole[:cards].first[:shots].first).to eq(value: "0", penalized: true, at: card.shots.first.fired_at.utc.iso8601(3), x_mm: 1.0, y_mm: -1.0, series: 2)
     expect(sent.sole[:name]).to eq("Match")
   end
 

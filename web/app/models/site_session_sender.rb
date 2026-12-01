@@ -96,7 +96,7 @@ class SiteSessionSender
         { value: shot.final_ring.to_i == 10 && shot.final_inner_ten? ? "X" : shot.final_ring.to_i.to_s,
           decimal: shot.final_decimal&.to_f&.round(1) }
       end
-      json[:at] = shot.fired_at.utc.iso8601
+      json[:at] = shot.fired_at.utc.iso8601(3)   # to the millisecond: the site times the gaps between shots
       if shot.final_x_mm && shot.final_y_mm
         json[:x_mm] = shot.final_x_mm.round(2)
         json[:y_mm] = (-shot.final_y_mm).round(2)
