@@ -31,6 +31,45 @@
     <% end %>
   <% end %>
 
+  <%= render(CardComponent.new(title: "Shot clock", id: "shot_clock")) do %>
+    <% u = Current.user %>
+    <% mode = %w[ plan none ].include?(u.shot_clock_beeps) ? u.shot_clock_beeps : "custom" %>
+    <%= form_with model: u, url: shot_clock_setting_path, method: :patch, class: "space-y-4" do |f| %>
+      <label class="flex cursor-pointer items-start gap-3">
+        <%= f.check_box :shot_clock, class: "mt-1 size-5 accent-blue-600" %>
+        <span>
+          <span class="block font-medium">Show the shot clock</span>
+          <span class="block text-sm text-gray-600 dark:text-gray-300">
+            On the range screen, beside the latest shot: the seconds since your last shot on the card. When the plan sets
+            a pace (a Rhythm series: one shot every 30 to 40 seconds) it turns green inside it and amber after.
+          </span>
+        </span>
+      </label>
+      <fieldset class="space-y-2">
+        <legend class="mb-1 font-medium">Beeps</legend>
+        <label class="flex cursor-pointer items-start gap-3">
+          <%= radio_button_tag "user[beeps_mode]", "plan", mode == "plan", class: "mt-1 size-5 accent-blue-600" %>
+          <span>Follow the plan's pace <span class="block text-sm text-gray-600 dark:text-gray-300">As its window opens and closes (30 and 40 s in a Rhythm series). No beeps in other sessions.</span></span>
+        </label>
+        <label class="flex cursor-pointer flex-wrap items-center gap-3">
+          <%= radio_button_tag "user[beeps_mode]", "custom", mode == "custom", class: "size-5 accent-blue-600" %>
+          <span>In every session, at</span>
+          <%= text_field_tag "user[beeps_at]", u.shot_clock_seconds.join(", "), placeholder: "30, 40", inputmode: "numeric",
+                aria: { label: "Seconds after the shot to beep at" },
+                class: "w-36 rounded-md border border-gray-300 bg-white px-3 py-1.5 tabular-nums dark:border-gray-700 dark:bg-gray-900" %>
+          <span>seconds after the shot</span>
+          <span class="basis-full pl-8 text-sm text-gray-600 dark:text-gray-300">Up to <%= User::SHOT_CLOCK_MAX_BEEPS %>, separated by commas. The last one is a lower note.</span>
+        </label>
+        <label class="flex cursor-pointer items-start gap-3">
+          <%= radio_button_tag "user[beeps_mode]", "none", mode == "none", class: "mt-1 size-5 accent-blue-600" %>
+          <span>No beeps</span>
+        </label>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Beeps play only while the range screen's Sound is on.</p>
+      </fieldset>
+      <%= render(ButtonComponent.new(type: :submit, variant: :secondary)) { "Save" } %>
+    <% end %>
+  <% end %>
+
   <%= render(VoicePickerComponent.new(user: Current.user)) %>
 
   <%= render(CardComponent.new(title: "CompetitiveShooter.org", id: "competitive_shooter")) do %>

@@ -11,6 +11,18 @@ class SettingsController < ApplicationController
     redirect_to settings_path(anchor: "announcements"), notice: "Saved what the announcer says."
   end
 
+  # The range screen's shot clock: shown or not, and when it beeps (User#shot_clock_beeps).
+  def shot_clock
+    p = params.expect(user: [ :shot_clock, :beeps_mode, :beeps_at ])
+    beeps = p[:beeps_mode] == "custom" ? (User.beep_seconds_from(p[:beeps_at]) || "none") : p[:beeps_mode]
+    if Current.user.update(shot_clock: p[:shot_clock], shot_clock_beeps: beeps)
+      redirect_to settings_path(anchor: "shot_clock"), notice: "Saved the shot clock."
+    else
+      redirect_to settings_path(anchor: "shot_clock"),
+                  alert: "Beeps: up to #{User::SHOT_CLOCK_MAX_BEEPS} times, each 1 to 600 seconds after the shot."
+    end
+  end
+
   # The CompetitiveShooter.org API key Share posts with; blank removes it.
   def competitive_shooter
     if params[:remove]

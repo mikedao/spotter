@@ -21,6 +21,28 @@ class User < ApplicationRecord
   normalizes :cso_api_key, with: ->(k) { k.strip.presence }
   validates :cso_api_key, format: { with: /\Acsk_[1-9A-HJ-NP-Za-km-z]{32}\z/, message: "should look like csk_ followed by 32 letters and digits" }, allow_nil: true
 
+  # The range screen's "since last shot" clock (ShotClockComponent): `shot_clock`
+  # shows or hides it; `shot_clock_beeps` is when it beeps - "plan" (the plan
+  # block's pace: the start and end of its window, none without one), "none", or
+  # seconds after the shot, e.g. "30,40" (up to SHOT_CLOCK_MAX_BEEPS, 1-600 s).
+  SHOT_CLOCK_MAX_BEEPS = 6
+  validates :shot_clock_beeps, format: { with: /\A(plan|none|\d{1,3}(,\d{1,3}){0,#{SHOT_CLOCK_MAX_BEEPS - 1}})\z/ }
+  validate { errors.add(:shot_clock_beeps, "must be 1 to 600 seconds") if shot_clock_seconds.any? { !(1..600).cover?(it) } }
+
+  def shot_clock_seconds = shot_clock_beeps.to_s.match?(/\A[\d,]+\z/) ? shot_clock_beeps.split(",").map(&:to_i) : []
+
+  # The seconds this session's clock beeps at.
+  def shot_clock_beeps_for(session)
+    case shot_clock_beeps
+    when "plan" then (window = session.rhythm) ? [ window.begin, window.end ] : []
+    when "none" then []
+    else shot_clock_seconds
+    end
+  end
+
+  # "30, 40", "45 s" or "30 40" as typed -> "30,40" (sorted, no repeats); nil if none.
+  def self.beep_seconds_from(text) = text.to_s.scan(/\d+/).map(&:to_i).uniq.sort.join(",").presence
+
   def cso_connected? = cso_api_key.present?
   def cso_key_hint = cso_api_key && "csk_…#{cso_api_key.last(4)}"
   def display_name = name.presence || username

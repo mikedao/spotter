@@ -76,6 +76,7 @@ Rails.application.routes.draw do
   patch "settings", to: "settings#update"
   patch "settings/competitive_shooter", to: "settings#competitive_shooter", as: :competitive_shooter_setting
   patch "settings/chatty", to: "settings#chatty", as: :chatty_setting   # the range screen's Chatty button
+  patch "settings/shot_clock", to: "settings#shot_clock", as: :shot_clock_setting
   resource :personality, only: :update   # Settings, Personalities: none or one (Personality)
   resource :voice, only: :update do
     post :prepare   # render chatty mode's lines in the user's voice now, in the background

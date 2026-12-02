@@ -4,8 +4,11 @@
     <%= render(CardComponent.new(padding: :none, class: "relative p-2")) do %>
       <span class="absolute left-4 top-3 text-sm font-semibold text-gray-700">Card <%= card_number %></span>
       <%= render(TargetSvgComponent.new(spec:, shots: scored, latest:, label: "Card #{card_number}", group_of:)) %>
+      <%# The "since last shot" clock, a badge over the paper's top-right corner (Settings can hide it):
+          beside the latest shot it pushed "shot N · direction" under the score and the camera off a laptop screen. %>
+      <%= render(ShotClockComponent.new(session: @session, shot: latest)) %>
       <% if (group = groups.last) && group.size_mm %>
-        <span class="absolute right-4 top-3 rounded bg-white/85 px-2 text-sm font-semibold tabular-nums text-red-700">
+        <span class="absolute bottom-3 right-4 rounded bg-white/85 px-2 text-sm font-semibold tabular-nums text-red-700">
           Group <%= group.number %>: <%= group.size_mm %> mm<%= " (#{group_of - group.shots.size} to go)" unless group.complete %>
         </span>
       <% end %>
@@ -24,9 +27,7 @@
         <% end %>
       <% end %>
       <% if latest %>
-        <%# A paced plan block: the "since last shot" clock beside the score (no taller). %>
-        <div class="flex items-start gap-3">
-        <%= link_to shot_path(latest), class: "block min-w-0 flex-1" do %>
+        <%= link_to shot_path(latest), class: "block" do %>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span class="text-7xl font-bold tabular-nums short:text-5xl max-sm:text-6xl"><%= format("%.1f", latest.final_decimal) %></span>
             <%# Points where the shot went, at its exact angle (y is UP in target mm). %>
@@ -53,8 +54,6 @@
             <p class="mt-2 font-medium text-red-700 dark:text-red-300">Check by eye: <%= latest.flags.to_sentence %></p>
           <% end %>
         <% end %>
-        <%= render(ShotClockComponent.new(session: @session, shot: latest)) %>
-        </div>
         <%# Every shot on this card so far, oldest first, as whole rings (your call wins;
             a penalized shot is 0). Same colours as the target: the latest ringed in
             amber, red = flagged and not yet checked by you; penalized struck through. %>

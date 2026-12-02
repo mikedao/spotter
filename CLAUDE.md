@@ -160,7 +160,7 @@ brew install python@3.13 && voice/setup.sh
 #  voice/.venv/bin/python voice/speak.py piece --voice af_heart --speed 0.8 "ready"   # CompetitiveShooter.org's training cues (its bin/export-voice-cues): another speed is cached apart, as <slug>@0.8.wav
 
 # web: Ruby 4.0.9 (rbenv; web/.ruby-version), SQLite
-cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 467 examples, 0 failures (2026-12-02)
+cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 473 examples, 0 failures (2026-12-02)
 bin/rails spotter:tls                            # https for the laptop's mic (trust storage/tls/spotter-ca.pem there)
 bin/dev                                          # http://localhost:3000 (+ https :3443), sign up (username + PIN)
 ```
@@ -833,12 +833,16 @@ from there). The user commits; don't commit unless asked.
   "Group 2: 14.3 mm (2 to go)" badge on it; beside the latest shot each run is a row of chips with its size (the
   current one highlighted, it stays current once full until the next shot); the card's numbers say "Groups of 5".
   spec/components/live_groups_spec.rb.
-- **"Since last shot" clock** (2026-12-02, the shooter: the plan's Rhythm series, one shot every 30 to 40 s):
-  `PracticeSession#rhythm` reads the window from the site block's INSTRUCTIONS ("every N to M seconds"; the site
-  sends no field), `ShotClockComponent` beside the big score in the latest-shot panel (live only, counts up from
-  the card's latest shot; the server sends its AGE so clocks need not agree), `shot_clock_controller.js`: grey,
-  green in the window, amber past it; a tone as the window opens (`announcer:tone` kind "rhythm", high) and as it
-  closes ("rhythm_late", lower), played only while Sound is on; a clock redrawn past either point stays quiet for it. spec/system/shot_clock_spec.rb.
+- **"Since last shot" clock** (2026-12-02, the shooter): `ShotClockComponent`, a BADGE over the target's top-right
+  corner (`live_target`; beside the latest shot it pushed "shot N · direction" under the score and the camera off a
+  1322x729 screen in a match; the 5-shot group badge moved to the bottom right), in EVERY live session from the
+  card's latest shot, "10:00+" after 10 min. The server sends the shot's AGE so clocks need not agree. A plan block
+  with a pace (`PracticeSession#rhythm`, read from its INSTRUCTIONS, "every N to M seconds" - the site sends no
+  field) colours it grey / green / amber; else grey. SETTINGS > Shot clock (`users.shot_clock` show/hide,
+  `users.shot_clock_beeps`: "plan" = the window's ends, none without one (default) / "none" / seconds "30,40", up to
+  6, 1-600 s; `User#shot_clock_beeps_for`). Beeps = `announcer:tone` ("rhythm" high, the last of several
+  "rhythm_late" lower), played only while Sound is on; a redrawn clock skips beeps already past.
+  `shot_clock_controller.js`; specs components/shot_clock, requests/shot_clock_settings, system/shot_clock.
 - **Timed fire timer** (2026-11-20; Pardini DRY fire - the FWB 65 is never dry-fired, a spring piston slams
   without a pellet): `/timed` (menu "Timed fire"), `/timed/new?strings=&seconds=&shots=&rest=` is the timer
   (`timed_drill_controller.js`, built on the hold drill's: elapsed clock, WebAudio tones, Kokoro cues fetched

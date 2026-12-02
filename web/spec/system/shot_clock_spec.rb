@@ -31,4 +31,27 @@ RSpec.describe "Shot clock on the range screen" do
     expect(page).to have_css("[data-controller='shot-clock'][data-state='late']", wait: 5)
     expect(page.evaluate_script("window.tones")).to eq [ "rhythm", "rhythm_late" ]
   end
+
+  it "counts in any session, grey, and beeps at the seconds from Settings" do
+    user.update!(shot_clock_beeps: "2,3,4")
+    session = create(:practice_session, user:, status: "shooting")
+    create(:shot, card: create(:card, practice_session: session, number: 1), number: 1, fired_at: 1.second.ago)
+    allow(EngineRunner).to receive(:reconcile!)
+    allow(EngineRunner).to receive(:snapshot).and_return(nil)
+
+    visit new_session_path
+    fill_in "Username", with: user.username
+    fill_in "PIN", with: "1010"
+    click_button "Sign in"
+    visit practice_session_path(session)
+    page.execute_script(<<~JS)
+      window.tones = []
+      window.addEventListener("announcer:tone", (e) => window.tones.push(e.detail.kind))
+    JS
+
+    expect(page).to have_css("[data-controller='shot-clock']", text: "since shot")
+    expect(page).to have_css("[data-controller='shot-clock']", text: "0:04", wait: 5)
+    expect(page.evaluate_script("window.tones").last(2)).to eq [ "rhythm", "rhythm_late" ]
+    expect(page).to have_css("[data-controller='shot-clock'][data-state='early']")   # no pace: stays grey
+  end
 end

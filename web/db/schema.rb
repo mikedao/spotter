@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_200000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -281,6 +281,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_200000) do
     t.string "cso_api_key"
     t.json "setup_site_block"
     t.string "share_colors"
+    t.boolean "shot_clock", default: true, null: false
+    t.string "shot_clock_beeps", default: "plan", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end

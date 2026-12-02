@@ -1,8 +1,9 @@
 require "rails_helper"
 require "view_component/test_helpers"
 
-# A plan block that sets the pace (the site's "Rhythm series": one shot every 30
-# to 40 seconds): the range screen counts the seconds since the last shot.
+# The range screen counts the seconds since the last shot in every live session
+# (unless hidden in Settings); a plan block that sets the pace (the site's "Rhythm
+# series": one shot every 30 to 40 seconds) colours it, and Settings says when it beeps.
 RSpec.describe ShotClockComponent, type: :component do
   include ViewComponent::TestHelpers
 
@@ -16,6 +17,9 @@ RSpec.describe ShotClockComponent, type: :component do
                                                              "instructions" => instructions, "day_on" => "2026-12-02" })
   end
 
+  def clock = page.find("[data-controller='shot-clock']")
+  def render_latest = render_inline(LivePanelComponent.new(session: session.reload, section: :target))
+
   it "reads the pace from the plan block's instructions" do
     expect(session.rhythm).to be_nil
     link!(rhythm)
@@ -24,18 +28,42 @@ RSpec.describe ShotClockComponent, type: :component do
     expect(session.reload.rhythm).to be_nil
   end
 
-  it "shows the shot's age and the window on the range screen, only for a paced block" do
-    shot = create(:shot, card:, number: 1, fired_at: 12.seconds.ago)
-    expect(render_inline(LivePanelComponent.new(session:, section: :latest)).css("[data-controller='shot-clock']")).to be_empty
-
-    link!(rhythm)
-    render_inline(LivePanelComponent.new(session: session.reload, section: :latest))
-    clock = page.find("[data-controller='shot-clock']")
+  it "shows in every live session: plain without a pace, no beeps by default" do
+    create(:shot, card:, number: 1, fired_at: 12.seconds.ago)
+    render_latest
     expect(clock["data-shot-clock-age-ms-value"].to_i).to be_within(1500).of(12_000)
+    expect(clock["data-shot-clock-from-value"]).to be_nil
+    expect(JSON.parse(clock["data-shot-clock-beeps-value"])).to eq []
+    expect(clock).to have_text("since shot")
+  end
+
+  it "takes the plan's window, and beeps at its ends by default" do
+    create(:shot, card:, number: 1, fired_at: 12.seconds.ago)
+    link!(rhythm)
+    render_latest
     expect(clock["data-shot-clock-from-value"]).to eq "30"
     expect(clock["data-shot-clock-to-value"]).to eq "40"
-    expect(clock).to have_text("since shot · 30–40 s")
+    expect(JSON.parse(clock["data-shot-clock-beeps-value"])).to eq [ 30, 40 ]
+    expect(clock).to have_text("30–40 s")
+  end
 
+  it "beeps when Settings say, in any session, or never; and hides when asked" do
+    shot = create(:shot, card:, number: 1, fired_at: 12.seconds.ago)
+    user.update!(shot_clock_beeps: "20,35,50")
+    render_latest
+    expect(JSON.parse(clock["data-shot-clock-beeps-value"])).to eq [ 20, 35, 50 ]
+
+    link!(rhythm)
+    user.update!(shot_clock_beeps: "none")
+    render_latest
+    expect(JSON.parse(clock["data-shot-clock-beeps-value"])).to eq []
+
+    user.update!(shot_clock: false)
+    expect(render_inline(described_class.new(session: session.reload, shot:)).to_html).to be_blank
+  end
+
+  it "is not shown once the session is over" do
+    shot = create(:shot, card:, number: 1, fired_at: 12.seconds.ago)
     session.update_columns(ended_at: Time.current)
     expect(render_inline(described_class.new(session: session.reload, shot:)).to_html).to be_blank
   end
