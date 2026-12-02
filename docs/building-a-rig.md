@@ -541,7 +541,7 @@ session: record your own call on every shot (step 6).
 ## Appendix: installing by hand
 
 What `install.sh` does, step by step, for anyone who prefers to see it. You
-need Python 3.15 and Ruby 4.0.9. Run the app with `bin/dev` in `web/`
+need Python 3.15 and Ruby 4.0.10. Run the app with `bin/dev` in `web/`
 (the development server, with a CSS watcher) or `./start-spotter`.
 
 ### macOS (by hand)
@@ -550,7 +550,7 @@ need Python 3.15 and Ruby 4.0.9. Run the app with `bin/dev` in `web/`
 # tools (Homebrew: https://brew.sh)
 brew install git python@3.15 rbenv
 rbenv init                              # then open a new terminal
-rbenv install 4.0.9
+rbenv install 4.0.10
 
 git clone https://github.com/mikedao/spotter.git && cd spotter
 
@@ -587,11 +587,11 @@ sudo apt install -y git curl build-essential libgl1 libglib2.0-0 libportaudio2 \
 curl -fsSL https://pyenv.run | bash     # then follow its instructions to add pyenv to your shell
 pyenv install 3.15
 
-# Ruby 4.0.9 (rbenv)
+# Ruby 4.0.10 (rbenv)
 git clone https://github.com/rbenv/rbenv.git ~/.rbenv
 git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
 ~/.rbenv/bin/rbenv init                 # then open a new terminal
-rbenv install 4.0.9
+rbenv install 4.0.10
 
 git clone https://github.com/mikedao/spotter.git && cd spotter
 

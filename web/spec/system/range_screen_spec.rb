@@ -34,7 +34,7 @@ RSpec.describe "Range screen layout" do
     allow(EngineRunner).to receive(:snapshot).and_return(nil)
     allow(EngineRunner).to receive(:understands_pause?).and_return(true)   # the widest header: Pause, Re-find, Stop
     sign_in_and_visit(session)
-    page.driver.resize(1322, 729)
+    page.current_window.resize_to(1322, 729)
 
     expect(page).to have_button("Start match")
     expect(page).to have_button("⏸ Pause")   # its label, laptop-wide (a phone shows only ⏸)
@@ -54,7 +54,7 @@ RSpec.describe "Range screen layout" do
       shoot_a_card(session)
       allow(EngineRunner).to receive_messages(snapshot: nil, understands_pause?: true)
       sign_in_and_visit(session)
-      page.driver.resize(w, h)
+      page.current_window.resize_to(w, h)
 
       boxes = lambda do
         page.evaluate_script(<<~JS)
@@ -99,7 +99,7 @@ RSpec.describe "Range screen layout" do
     shoot_a_card(session)
     allow(EngineRunner).to receive(:snapshot).and_return(nil)
     sign_in_and_visit(session)
-    page.driver.resize(1280, 800)   # a laptop: landscape (the default window is square, which reads as upright)
+    page.current_window.resize_to(1280, 800)   # a laptop: landscape (the default window is square, which reads as upright)
     visit practice_session_path(session)
 
     expect(right_column).to have_css("[aria-label='Camera']")
@@ -127,7 +127,7 @@ RSpec.describe "Range screen layout" do
       shoot_a_card(session)
       allow(EngineRunner).to receive_messages(snapshot: nil, understands_pause?: true)
       sign_in_and_visit(session)
-      page.driver.resize(w, h)
+      page.current_window.resize_to(w, h)
       page.driver.browser.page.command("Emulation.setDeviceMetricsOverride", width: w, height: h, deviceScaleFactor: 1, mobile: true)
       visit practice_session_path(session)
 
@@ -154,7 +154,7 @@ RSpec.describe "Range screen layout" do
       shoot_a_card(session)
       allow(EngineRunner).to receive_messages(snapshot: nil, understands_pause?: true)
       sign_in_and_visit(session)
-      page.driver.resize(w, h)
+      page.current_window.resize_to(w, h)
       page.driver.browser.page.command("Emulation.setDeviceMetricsOverride", width: w, height: h, deviceScaleFactor: 1, mobile: true)
       visit practice_session_path(session)
 

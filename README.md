@@ -58,7 +58,7 @@ Then start it with **Start Spotter.command** (Mac, double-click) or
 `./start-spotter` (Linux). Building a rig? See
 [docs/building-a-rig.md](docs/building-a-rig.md).
 
-**By hand / for development:** Homebrew, Python 3.15, Ruby 4.0.9 (rbenv;
+**By hand / for development:** Homebrew, Python 3.15, Ruby 4.0.10 (rbenv;
 `web/.ruby-version`) and Chrome for the browser specs.
 
 ```bash

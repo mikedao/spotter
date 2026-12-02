@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Rails app
+  - package-ecosystem: bundler
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Python: the engine (3.15), the announcer voice (3.13) and model training (3.13)
+  - package-ecosystem: pip
+    directories:
+      - /engine
+      - /engine/voice
+      - /engine/ml
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

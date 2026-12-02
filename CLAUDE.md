@@ -159,7 +159,7 @@ brew install python@3.13 && voice/setup.sh
 #  voice/.venv/bin/python voice/speak.py export --personality katey --voice af_nicole   # only new pieces render
 #  voice/.venv/bin/python voice/speak.py piece --voice af_heart --speed 0.8 "ready"   # CompetitiveShooter.org's training cues (its bin/export-voice-cues): another speed is cached apart, as <slug>@0.8.wav
 
-# web: Ruby 4.0.9 (rbenv; web/.ruby-version), SQLite
+# web: Ruby 4.0.10 (rbenv; web/.ruby-version), SQLite
 cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 473 examples, 0 failures (2026-12-02)
 bin/rails spotter:tls                            # https for the laptop's mic (trust storage/tls/spotter-ca.pem there)
 bin/dev                                          # http://localhost:3000 (+ https :3443), sign up (username + PIN)
@@ -357,7 +357,7 @@ become the model's own output (no self-training). Verified: demo card through th
 
 ## Web app (`web/`, 2026-11)
 
-Rails 8.1 · Ruby 4.0.9 · **SQLite** (a range device, later a Pi: no DB server) ·
+Rails 8.1 · Ruby 4.0.10 · **SQLite** (a range device, later a Pi: no DB server) ·
 Hotwire · Tailwind v4 · ViewComponent · RSpec + FactoryBot. Follows fl-shooters'
 conventions (`../fl-shooters`; button/card/base components and palette copied
 from there). The user commits; don't commit unless asked.
