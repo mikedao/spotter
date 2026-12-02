@@ -1,0 +1,9 @@
+<div class="shrink-0 rounded-md border border-gray-300 px-3 py-1 text-center text-gray-600 transition-colors dark:border-gray-700 dark:text-gray-300"
+     data-controller="shot-clock"
+     data-shot-clock-age-ms-value="<%= age_ms %>"
+     data-shot-clock-from-value="<%= window.begin %>"
+     data-shot-clock-to-value="<%= window.end %>"
+     role="timer" aria-label="Seconds since the last shot, aim for <%= label %>">
+  <span class="block text-4xl font-bold tabular-nums short:text-3xl" data-shot-clock-target="time">0:00</span>
+  <span class="block text-xs">since shot · <%= label %></span>
+</div>

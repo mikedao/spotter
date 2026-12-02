@@ -103,6 +103,19 @@ class PracticeSession < ApplicationRecord
   def site_found = (SitePlan::Block.from_stored(site_block) if site_block_id)
   def site_linked? = site_block_id.present?
 
+  # A plan block that sets the pace ("one shot every 30 to 40 seconds", the site's
+  # Rhythm series): the seconds between shots as a range, for the range screen's
+  # "since last shot" clock (ShotClockComponent), else nil. Read from the block's
+  # instructions - the site sends no field for it.
+  RHYTHM = /every\s+(\d+)\s*(?:to|-|–)\s*(\d+)\s*s(?:econds?|ecs?)?\b/i
+  def rhythm
+    m = site_found&.instructions.to_s.match(RHYTHM)
+    return unless m
+
+    lo, hi = m[1].to_i, m[2].to_i
+    lo...hi if lo.positive? && hi > lo
+  end
+
   def link_to_site_block!(block)
     update!(site_block_id: block.id, site_block: block.stored, site_sent_digest: nil, site_send_error: nil)
   end

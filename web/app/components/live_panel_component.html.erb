@@ -24,7 +24,9 @@
         <% end %>
       <% end %>
       <% if latest %>
-        <%= link_to shot_path(latest), class: "block" do %>
+        <%# A paced plan block: the "since last shot" clock beside the score (no taller). %>
+        <div class="flex items-start gap-3">
+        <%= link_to shot_path(latest), class: "block min-w-0 flex-1" do %>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span class="text-7xl font-bold tabular-nums short:text-5xl max-sm:text-6xl"><%= format("%.1f", latest.final_decimal) %></span>
             <%# Points where the shot went, at its exact angle (y is UP in target mm). %>
@@ -49,6 +51,8 @@
             <p class="mt-2 font-medium text-red-700 dark:text-red-300">Check by eye: <%= latest.flags.to_sentence %></p>
           <% end %>
         <% end %>
+        <%= render(ShotClockComponent.new(session: @session, shot: latest)) %>
+        </div>
         <%# Every shot on this card so far, oldest first, as whole rings (your call wins;
             a penalized shot is 0). Same colours as the target: the latest ringed in
             amber, red = flagged and not yet checked by you; penalized struck through. %>

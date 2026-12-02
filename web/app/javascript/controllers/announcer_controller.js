@@ -25,6 +25,10 @@ export default class extends Controller {
     this.buffers = new Map()
     this.listener = (event) => this.enqueue(event.detail)
     window.addEventListener("announcer:say", this.listener)
+    // A cue with no words (the shot clock's window opening): at once, not queued
+    // behind speech, and only while Sound is on and live.
+    this.toneListener = (event) => { if (this.on && !this.waiting && this.ctx) this.tone(event.detail?.kind) }
+    window.addEventListener("announcer:tone", this.toneListener)
     // When the session ends the page reloads into its summary (a Turbo refresh):
     // hold that until the announcer has finished, or the summary is cut off. And
     // hold it a moment FIRST even when nothing is playing: the server sends the
@@ -71,6 +75,7 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("announcer:say", this.listener)
+    window.removeEventListener("announcer:tone", this.toneListener)
     document.removeEventListener("turbo:before-stream-render", this.holdRefresh)
     document.removeEventListener("pointerdown", this.unlock, true)
     document.removeEventListener("keydown", this.unlock, true)
@@ -190,11 +195,12 @@ export default class extends Controller {
   }
 
   // ok: one high note; check: high then lower (worth a look); fail: one low
-  // note; ready: rising; info: one middle note.
+  // note; ready: rising; info: one middle note; rhythm: a longer high note (the
+  // shot clock: time to shoot); rhythm_late: a longer lower one (past the window).
   tone(kind) {
-    const notes = { ok: [ 880 ], check: [ 880, 660 ], fail: [ 220 ], ready: [ 523, 784 ], info: [ 660 ] }[kind]
+    const notes = { ok: [ 880 ], check: [ 880, 660 ], fail: [ 220 ], ready: [ 523, 784 ], info: [ 660 ], rhythm: [ 1047 ], rhythm_late: [ 523 ] }[kind]
     if (!notes || !this.ctx) return Promise.resolve()
-    const length = kind === "fail" ? 0.35 : 0.12
+    const length = kind === "fail" || kind.startsWith("rhythm") ? 0.35 : 0.12
     let at = this.ctx.currentTime + 0.02
     notes.forEach((frequency) => {
       const oscillator = this.ctx.createOscillator()

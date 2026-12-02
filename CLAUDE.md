@@ -160,7 +160,7 @@ brew install python@3.13 && voice/setup.sh
 #  voice/.venv/bin/python voice/speak.py piece --voice af_heart --speed 0.8 "ready"   # CompetitiveShooter.org's training cues (its bin/export-voice-cues): another speed is cached apart, as <slug>@0.8.wav
 
 # web: Ruby 4.0.9 (rbenv; web/.ruby-version), SQLite
-cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 464 examples, 0 failures (2026-12-02)
+cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 467 examples, 0 failures (2026-12-02)
 bin/rails spotter:tls                            # https for the laptop's mic (trust storage/tls/spotter-ca.pem there)
 bin/dev                                          # http://localhost:3000 (+ https :3443), sign up (username + PIN)
 ```
@@ -825,6 +825,12 @@ from there). The user commits; don't commit unless asked.
   "Group 2: 14.3 mm (2 to go)" badge on it; beside the latest shot each run is a row of chips with its size (the
   current one highlighted, it stays current once full until the next shot); the card's numbers say "Groups of 5".
   spec/components/live_groups_spec.rb.
+- **"Since last shot" clock** (2026-12-02, the shooter: the plan's Rhythm series, one shot every 30 to 40 s):
+  `PracticeSession#rhythm` reads the window from the site block's INSTRUCTIONS ("every N to M seconds"; the site
+  sends no field), `ShotClockComponent` beside the big score in the latest-shot panel (live only, counts up from
+  the card's latest shot; the server sends its AGE so clocks need not agree), `shot_clock_controller.js`: grey,
+  green in the window, amber past it; a tone as the window opens (`announcer:tone` kind "rhythm", high) and as it
+  closes ("rhythm_late", lower), played only while Sound is on; a clock redrawn past either point stays quiet for it. spec/system/shot_clock_spec.rb.
 - **Timed fire timer** (2026-11-20; Pardini DRY fire - the FWB 65 is never dry-fired, a spring piston slams
   without a pellet): `/timed` (menu "Timed fire"), `/timed/new?strings=&seconds=&shots=&rest=` is the timer
   (`timed_drill_controller.js`, built on the hold drill's: elapsed clock, WebAudio tones, Kokoro cues fetched
