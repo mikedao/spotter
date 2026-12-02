@@ -62,6 +62,33 @@ RSpec.describe ShotClockComponent, type: :component do
     expect(render_inline(described_class.new(session: session.reload, shot:)).to_html).to be_blank
   end
 
+  it "stops while scoring is paused, and starts again from 0 at Resume" do
+    shot = create(:shot, card:, number: 1, fired_at: 40.seconds.ago)
+    session.update!(status: "paused")
+    render_inline(described_class.new(session: session.reload, shot:))
+    expect(clock["data-shot-clock-stopped-value"]).to eq "true"
+    expect(clock).to have_text("–:––").and have_text("paused")
+
+    session.update!(status: "resuming", scoring_resumed_at: 2.seconds.ago)
+    render_inline(described_class.new(session: session.reload, shot:))
+    expect(clock).to have_text("paused")   # until the engine has the card again
+
+    session.update!(status: "ready")
+    render_inline(described_class.new(session: session.reload, shot:))
+    expect(clock["data-shot-clock-stopped-value"]).to be_nil
+    expect(clock["data-shot-clock-age-ms-value"].to_i).to be_within(1500).of(2_000)
+
+    later = create(:shot, card:, number: 2, fired_at: 1.second.ago)   # a shot after the resume counts as usual
+    render_inline(described_class.new(session: session.reload, shot: later))
+    expect(clock["data-shot-clock-age-ms-value"].to_i).to be_within(1500).of(1_000)
+  end
+
+  it "counts a shot plotted by hand from when it was placed, not from when it was fired" do
+    shot = create(:shot, card:, number: 1, fired_at: 90.seconds.ago, pinpointed_at: 3.seconds.ago)
+    render_inline(described_class.new(session: session.reload, shot:))
+    expect(clock["data-shot-clock-age-ms-value"].to_i).to be_within(1500).of(3_000)
+  end
+
   it "is not shown once the session is over" do
     shot = create(:shot, card:, number: 1, fired_at: 12.seconds.ago)
     session.update_columns(ended_at: Time.current)

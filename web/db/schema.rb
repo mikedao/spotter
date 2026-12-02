@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_220000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -145,6 +145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_210000) do
     t.datetime "site_deleted_at"
     t.datetime "match_from"
     t.float "camera_lag_s"
+    t.datetime "scoring_resumed_at"
     t.index ["engine_session_id"], name: "index_practice_sessions_on_engine_session_id", unique: true
     t.index ["gun_id"], name: "index_practice_sessions_on_gun_id"
     t.index ["pellet_id"], name: "index_practice_sessions_on_pellet_id"

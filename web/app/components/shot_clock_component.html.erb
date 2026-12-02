@@ -5,7 +5,8 @@
      data-shot-clock-age-ms-value="<%= age_ms %>"
      <% if window %>data-shot-clock-from-value="<%= window.begin %>" data-shot-clock-to-value="<%= window.end %>"<% end %>
      data-shot-clock-beeps-value="<%= beeps.to_json %>"
+     <% if stopped? %>data-shot-clock-stopped-value="true"<% end %>
      role="timer" aria-label="Seconds since the last shot<%= ", aim for #{window.begin} to #{window.end}" if window %>">
-  <span class="block text-4xl font-bold tabular-nums short:text-3xl" data-shot-clock-target="time">0:00</span>
-  <span class="block whitespace-nowrap text-xs"><%= label %></span>
+  <span class="block text-4xl font-bold tabular-nums short:text-3xl" data-shot-clock-target="time"><%= stopped? ? "–:––" : "0:00" %></span>
+  <span class="block whitespace-nowrap text-xs" data-shot-clock-target="label"><%= label %></span>
 </div>

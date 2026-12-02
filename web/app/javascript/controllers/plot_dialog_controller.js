@@ -6,12 +6,19 @@ import { Controller } from "@hotwired/stimulus"
 // the result (data-plot-done) and the dialog closes itself. "Missed shot" posts
 // into the same frame (MissedShotsController): waiting, then the capture to plot -
 // or the engine's own score, shown for a moment the same way.
+// While it is open the shot clock holds (plot-dialog:open / plot-dialog:close on
+// window, shot_clock_controller.js): plotting isn't the shooter's time.
 export default class extends Controller {
   static targets = [ "frame" ]
 
   connect() {
+    this.closed = () => window.dispatchEvent(new CustomEvent("plot-dialog:close"))
+    this.element.addEventListener("close", this.closed)   // close() and Esc alike
     this.loaded = () => {
-      if (!this.element.open) this.element.showModal()
+      if (!this.element.open) {
+        this.element.showModal()
+        window.dispatchEvent(new CustomEvent("plot-dialog:open"))
+      }
       if (this.frameTarget.querySelector("[data-plot-done]")) {
         setTimeout(() => this.close(), 2000)
       }
@@ -21,6 +28,7 @@ export default class extends Controller {
 
   disconnect() {
     this.frameTarget.removeEventListener("turbo:frame-load", this.loaded)
+    this.element.removeEventListener("close", this.closed)
   }
 
   close() {

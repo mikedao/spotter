@@ -266,7 +266,7 @@ class EngineRunner
     def resume_scoring!(session)
       return false unless alive?(session) && session.status == "paused"
 
-      session.update!(status: "resuming")
+      session.update!(status: "resuming", scoring_resumed_at: Time.current)   # the shot clock starts again from here
       LiveBroadcast.new(session).call
       Process.kill("CONT", session.engine_pid)
       true
