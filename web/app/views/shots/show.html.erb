@@ -86,8 +86,8 @@
             · ring <%= @shot.ring %> · <%= @shot.direction %>
             <% end %>
             <% if @shot.flags.any? %><span class="block font-medium text-red-700 dark:text-red-300">Flagged: <%= @shot.flags.to_sentence %></span><% end %>
-            <%# The model's ring is NOT shown: the call must be the shooter's own, it decides engine vs model. %>
-            <% if @shot.model_disagrees? && !@shot.flagged? %><span class="block font-medium text-red-700 dark:text-red-300">Flagged: the engine and the scoring model read different rings.</span><% end %>
+            <%# The other one's ring is NOT shown: the call must be the shooter's own, it decides rules vs model. %>
+            <% if @shot.model_disagrees? && !@shot.flagged? %><span class="block font-medium text-red-700 dark:text-red-300">Flagged: the rules and the scoring model read different rings.</span><% end %>
           </p>
           <%= form_with model: @shot, url: shot_path(@shot), method: :patch, class: "space-y-4" do |f| %>
             <fieldset>
@@ -126,7 +126,7 @@
         <% unless blind %>
         <%= render(CardComponent.new(title: "How it was scored")) do %>
           <dl class="grid grid-cols-2 gap-2 text-sm">
-            <dt class="text-gray-600 dark:text-gray-300">Score</dt><dd class="tabular-nums"><%= format("%.1f", @shot.decimal_score) %> · ring <%= @shot.ring %> · <%= @shot.rule %> rule</dd>
+            <dt class="text-gray-600 dark:text-gray-300">Score</dt><dd class="tabular-nums"><%= format("%.1f", @shot.decimal_score) %> · ring <%= @shot.ring %> · <%= @shot.scored_by_model? ? "the scoring model (rules: ring #{@shot.rules_ring})" : "#{@shot.rule} rule" %></dd>
             <dt class="text-gray-600 dark:text-gray-300">Edge to nearest line</dt><dd class="tabular-nums"><%= @shot.line_mm ? "#{@shot.line_mm.round(2)} mm" : "–" %></dd>
             <% if @shot.pinpointed? %>
               <dt class="text-gray-600 dark:text-gray-300">Placed by</dt>

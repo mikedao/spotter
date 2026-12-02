@@ -88,7 +88,7 @@ class TrainingExport
     # the rules' position error.
     def call_kind(shot)
       if (shot.call_x_mm && shot.call_y_mm) || plotted_tap(shot) then "tapped"
-      elsif shot.call_ring.nil? || shot.call_ring == shot.ring then "accepted"
+      elsif shot.call_ring.nil? || shot.call_ring == shot.rules_ring then "accepted"
       else "ring_only"
       end
     end
@@ -99,6 +99,19 @@ class TrainingExport
     def plotted_tap(shot)
       [ shot.x_mm, shot.y_mm ] if shot.pinpointed? && shot.x_mm && shot.y_mm && !(shot.call_x_mm && shot.call_y_mm) &&
                                   (shot.call_ring.nil? || shot.call_ring == shot.ring)
+    end
+
+    PROPOSAL_KEYS = %w[ x_mm y_mm r_mm decimal ring inner_ten line_mm line_call ambiguous overlap ].freeze
+
+    def proposal_for(shot)
+      return shot.estimates["rules"].slice(*PROPOSAL_KEYS) if shot.scored_by_model?
+
+      {
+        "x_mm" => shot.x_mm, "y_mm" => shot.y_mm, "r_mm" => shot.r_mm,
+        "decimal" => shot.decimal_score&.to_f, "ring" => shot.ring, "inner_ten" => shot.inner_ten,
+        "line_mm" => shot.line_mm, "line_call" => shot.line_call,
+        "ambiguous" => shot.ambiguous, "overlap" => shot.overlap
+      }
     end
 
     def label_for(shot, images)
@@ -122,12 +135,11 @@ class TrainingExport
         # The shooter pressed "Missed shot": the rules didn't score this hole on
         # their own (plotted by hand, or found only once asked).
         "reported_missed" => shot.reported_missed?,
-        "proposal" => {
-          "x_mm" => shot.x_mm, "y_mm" => shot.y_mm, "r_mm" => shot.r_mm,
-          "decimal" => shot.decimal_score&.to_f, "ring" => shot.ring, "inner_ten" => shot.inner_ten,
-          "line_mm" => shot.line_mm, "line_call" => shot.line_call,
-          "ambiguous" => shot.ambiguous, "overlap" => shot.overlap
-        },
+        # The proposal is always the RULES' result: when the model scored the shot
+        # (since 2026-12-02) it comes from estimates.rules, so mleval's "rules"
+        # and train.py's accepted positions never become the model's own output.
+        "scored_by" => shot.scored_by,
+        "proposal" => proposal_for(shot),
         "call" => {
           "kind" => call_kind(shot),
           "ring" => shot.call_ring, "decimal" => shot.call_decimal&.to_f,

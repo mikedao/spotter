@@ -1149,10 +1149,51 @@ def _scene_moving(f0, t0, f1, t1, spec, thresh=30.0, frac=0.01):
     return float((d[inside] > thresh).mean()) > frac
 
 
+MODEL_FLAG_P = 0.9     # the model flags a ring it gives less than this (mleval.FLAG_P)
+
+
+def _model_scores(a):
+    """Who scores a shot when the model is loaded: the MODEL (default since
+    2026-12-02, when it had beaten the rules live over 30 sessions: right in 26
+    of 41 disagreements, 10 of 10 over the last 8 sessions) or the RULES (the
+    model then in shadow, as before). --scored-by / SPOTTER_SCORED_BY."""
+    return (getattr(a, "scored_by", None) or os.environ.get("SPOTTER_SCORED_BY") or "model") == "model"
+
+
+def _model_row(r, m, spec, a):
+    """The model's estimate as the shot's row, built from the rules' row `r`.
+    Flags: RING UNCERTAIN when the model is less than MODEL_FLAG_P sure of its
+    ring (alt_decimal = the rules' decimal); the rules' overlap flag stays (the
+    model has missed an overlap); LINE CALL is the rules' margin, so it goes."""
+    from scoring import PELLET_MM, PELLET_MARK_MM
+    mark = PELLET_MM if getattr(a, "rule", "pellet") == "gauge" else PELLET_MARK_MM
+    row = dict(r)                                  # keeps dia, circ, clipped
+    row.update(score_xy(m["x_mm"], m["y_mm"], spec, pellet_mm=mark))
+    row.update(line_call=False, ambiguous=m["p_ring"] < MODEL_FLAG_P,
+               alt_decimal=r["decimal"], scored_by="model")
+    row["check"] = row["ambiguous"] or row["overlap"]
+    return row
+
+
+def _rules_estimate(r):
+    """The rules' own result, kept with a shot the model scored (estimates.rules):
+    the review, the eval and training compare against it."""
+    keys = ("x_mm", "y_mm", "r_mm", "decimal", "inner_ten", "line_mm", "line_call",
+            "ambiguous", "overlap", "rule")
+    out = {k: r.get(k) for k in keys}
+    out["ring"] = r["integer"]
+    for k in ("x_mm", "y_mm", "r_mm", "line_mm"):
+        out[k] = round(float(out[k]), 3) if out[k] is not None else None
+    out["inner_ten"], out["line_call"] = bool(out["inner_ten"]), bool(out["line_call"])
+    out["ambiguous"], out["overlap"] = bool(out["ambiguous"]), bool(out["overlap"])
+    return out
+
+
 def _load_hole_model(a):
-    """The learned hole locator (holemodel.py), in SHADOW mode: its estimate is
-    reported with each shot, the rules still score. --hole-model PATH, or
-    out/ml/model/hole.onnx when it exists; 'none' turns it off. Never fatal."""
+    """The learned hole locator (holemodel.py). It SCORES the shot (rules as the
+    fallback and in shadow, estimates.rules) unless --scored-by rules, which puts
+    it back in shadow. --hole-model PATH, or out/ml/model/hole.onnx when it
+    exists; 'none' turns it off (rules only). Never fatal."""
     choice = getattr(a, "hole_model", None) or os.environ.get("SPOTTER_HOLE_MODEL")
     if choice == "none":
         return None
@@ -1164,7 +1205,9 @@ def _load_hole_model(a):
         return None
     if m is not None:
         print(f"  hole model: {m.version} (trained on {m.meta.get('trained_on', '?')} "
-              "called shots), shadow mode", flush=True)
+              "called shots), "
+              + ("scores the shots (rules in shadow)" if _model_scores(a) else "shadow mode"),
+              flush=True)
     return m
 
 
@@ -1173,8 +1216,8 @@ def _hole_model_estimate(model, before_jpeg, after_jpeg, centre, spec, a):
     try:
         mark = PELLET_MM if getattr(a, "rule", "pellet") == "gauge" else PELLET_MARK_MM
         return model.estimate(before_jpeg, after_jpeg, centre, spec, mark)
-    except Exception as e:                      # noqa: BLE001 - shadow only
-        print(f"  hole model failed: {e}", flush=True)
+    except Exception as e:                      # noqa: BLE001 - the rules score then
+        print(f"  hole model failed: {e} - the rules score this one", flush=True)
         return None
 
 
@@ -1532,7 +1575,26 @@ def _shot_auto(a, spec):
             if trigger == "sound":
                 st["heard"] = {"t": at, "db": sound_db or 0.0}
             return False
-        r = res["row"]
+        r = rules_r = res["row"]
+        # The learned model reads the straightened close-ups (centred on the
+        # rules' position; the web app stores the same JPEGs). It SCORES the shot
+        # (unless --scored-by rules): its position, ring and flag; the rules'
+        # result rides along in estimates.rules. Here, before the announcement.
+        closeups, model_est = None, None
+        if hole_model is not None:
+            from report import closeup, jpeg
+            centre = (r["x_mm"], r["y_mm"])
+            closeups = (jpeg(closeup(st["before"], st["tf_b"], centre)),
+                        jpeg(closeup(after, res["tf"], centre)))
+            model_est = _hole_model_estimate(hole_model, *closeups, centre, spec, a)
+            if model_est:
+                print(f"  model: {model_est['decimal']:.1f} ring {model_est['ring']} "
+                      f"(P {model_est['p_ring']:.2f}, +-{model_est['sigma_mm']:.2f} mm, "
+                      f"{np.hypot(model_est['x_mm'] - centre[0], model_est['y_mm'] - centre[1]):.2f} mm "
+                      f"from the rules' {r['decimal']:.1f} ring {r['integer']})", flush=True)
+                if _model_scores(a):
+                    res = dict(res, row=_model_row(r, model_est, spec, a))
+                    r = res["row"]
         print(f"  >>> card shot {len(st['prior']) + 1}:  "
               f"{r['decimal']}   ring {r['integer']}   "
               f"{_direction(r['x_mm'], r['y_mm'], r['inner_ten']):<10} "
@@ -1542,9 +1604,11 @@ def _shot_auto(a, spec):
                  else "   (rough hole - check)")
               + (f"   LINE CALL ({r['line_mm']:.2f} mm) - check by eye"
                  if r["line_call"] else "")
-              + (f"   RING UNCERTAIN (or {r['alt_decimal']}) - check by eye"
-                 if r["ambiguous"] else "")
+              + (f"   RING UNCERTAIN (or {r['alt_decimal']}"
+                 + (" by the rules" if r.get("scored_by") == "model" else "")
+                 + ") - check by eye" if r["ambiguous"] else "")
               + ("   OVERLAPS EARLIER HOLE - check by eye" if r["overlap"] else "")
+              + ("   (scored by the model)" if r.get("scored_by") == "model" else "")
               + "\n", flush=True)
         # Each hole in the black tears up ring lines the geometry is fitted
         # to; say so if the fit is degrading as the card fills up.
@@ -1595,29 +1659,28 @@ def _shot_auto(a, spec):
         if rep is not None:
             from report import closeup, jpeg
             b_img, b_tf, a_img, a_tf = st["before"], st["tf_b"], after, res["tf"]
-            centre = (r["x_mm"], r["y_mm"])
+            rules_row = rules_r if r.get("scored_by") == "model" else r
+            # the close-ups are centred on the RULES' position (cut before the
+            # model ran), whoever scored the shot
+            centre = (rules_row["x_mm"], rules_row["y_mm"])
             est = dict(res["estimates"],
                        closeup={"centre": [round(centre[0], 3), round(centre[1], 3)],
                                 "px_per_mm": 20.0, "size_px": 480})
+            if r.get("scored_by") == "model":
+                est["scored_by"] = "model"
+                est["rules"] = _rules_estimate(rules_row)
             if looks:
                 est["timing"] = {"settle_s": a.settle, "looks": looks}
             # which geometry scored it: "baseline" (a quiet view) or "frame" (its own fit)
             est["geometry_from"] = "baseline" if res["tf"] is st["tf_b"] else "frame"
             files = frames(b_img, a_img)
-            if hole_model is not None:
-                # SHADOW MODE: the learned locator reads the same close-ups the
-                # web app stores (so they are made here, once); its estimate is
-                # reported beside the rules', which still score the shot.
-                cb, ca = jpeg(closeup(b_img, b_tf, centre)), jpeg(closeup(a_img, a_tf, centre))
+            if closeups is not None:
+                # the same JPEGs the model read (made once, above)
+                cb, ca = closeups
                 files["closeup_before"] = lambda: ("closeup_before.jpg", cb, "image/jpeg")
                 files["closeup_after"] = lambda: ("closeup_after.jpg", ca, "image/jpeg")
-                m = _hole_model_estimate(hole_model, cb, ca, centre, spec, a)
-                if m:
-                    est["model"] = m
-                    print(f"  model (shadow): {m['decimal']:.1f} ring {m['ring']} "
-                          f"(P {m['p_ring']:.2f}, +-{m['sigma_mm']:.2f} mm, "
-                          f"{np.hypot(m['x_mm'] - centre[0], m['y_mm'] - centre[1]):.2f} mm from the rules')",
-                          flush=True)
+                if model_est:
+                    est["model"] = model_est
             else:
                 files["closeup_before"] = lambda: ("closeup_before.jpg", jpeg(
                     closeup(b_img, b_tf, centre)), "image/jpeg")
@@ -2646,9 +2709,13 @@ def main():
             s.add_argument("--auto", action="store_true",
                            help="hands-free: the camera mic triggers each shot")
             s.add_argument("--hole-model", default=None,
-                           help="learned hole locator, SHADOW mode (reported, not "
-                                "scored): an .onnx path, or 'none'; default "
-                                "out/ml/model/hole.onnx if it exists")
+                           help="learned hole locator: an .onnx path, or 'none' "
+                                "(rules only); default out/ml/model/hole.onnx if "
+                                "it exists")
+            s.add_argument("--scored-by", choices=("model", "rules"), default=None,
+                           help="who scores when the model is loaded (default "
+                                "model, or SPOTTER_SCORED_BY); the other runs in "
+                                "shadow")
             s.add_argument("--mic", default=None,
                            help="auto: microphone name to match (default: the "
                                 "computer's default input; 'none' = camera only; "

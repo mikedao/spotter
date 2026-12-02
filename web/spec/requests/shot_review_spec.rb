@@ -60,7 +60,7 @@ RSpec.describe "Reviewing a session's shots" do
 
   it "says when the model reads a different ring, without saying which" do
     get shot_path(shots[4])
-    expect(response.body).to include("the engine and the scoring model read different rings")
+    expect(response.body).to include("the rules and the scoring model read different rings")
   end
 
   describe "a blind call" do
@@ -86,6 +86,20 @@ RSpec.describe "Reviewing a session's shots" do
       expect(flash[:notice]).to include("You called 8; the engine scored 9.4 (ring 9), the model ring 8.")
       get shot_path(estimated)
       expect(response.body).to include("How it was scored", "Scored <strong")
+    end
+
+    it "for a shot the MODEL scored, flags the rules reading another ring and reveals the rules' ring" do
+      estimated.update!(line_call: false, ring: 9,
+                        estimates: { "scored_by" => "model", "model" => { "ring" => 9, "p_ring" => 0.95 },
+                                     "rules" => { "ring" => 8, "x_mm" => 1.0, "y_mm" => 2.0 } })
+      expect(ShotReview.new(estimated)).to be_blind
+      get shot_path(estimated)
+      expect(response.body).to include("A blind call", "the rules and the scoring model read different rings")
+
+      save_call(estimated, ring: "9")
+      expect(flash[:notice]).to include("You called 9; the engine scored 9.4 (ring 9 by the model), the rules ring 8.")
+      get shot_path(estimated)
+      expect(response.body).to include("the scoring model (rules: ring 8)")
     end
 
     it "draws no estimate circles on the close-ups" do

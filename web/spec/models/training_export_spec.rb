@@ -46,6 +46,24 @@ RSpec.describe TrainingExport do
     expect(kinds).to eq(tapped.id => "tapped", accepted.id => "accepted", ring_only.id => "ring_only")
   end
 
+  it "keeps the RULES' result as the proposal when the model scored the shot, and judges 'accepted' by it" do
+    rules = { "x_mm" => 10.4, "y_mm" => -6.3, "r_mm" => 12.0, "decimal" => 8.9, "ring" => 8, "inner_ten" => false,
+              "line_mm" => 0.3, "line_call" => true, "ambiguous" => false, "overlap" => false, "rule" => "pellet" }
+    est = { "centroid" => [ 10.0, -6.0 ], "closeup" => closeup, "scored_by" => "model", "rules" => rules,
+            "model" => { "x_mm" => 10.0, "y_mm" => -6.0, "ring" => 9, "p_ring" => 0.97 } }
+    agreed = shot(estimates: est.merge("rules" => rules.merge("ring" => 9)), call_ring: 9, called_at: Time.current)
+    with_model = shot(estimates: est, call_ring: 9, called_at: Time.current)
+
+    export
+    labels = index.index_by { it["shot_id"] }
+    expect(labels[with_model.id]["scored_by"]).to eq "model"
+    expect(labels[with_model.id]["proposal"]).to eq rules.except("rule")
+    # the model's ring was called, but the rules said 8: the ring is the label, not the rules' position
+    expect(labels[with_model.id].dig("call", "kind")).to eq "ring_only"
+    expect(labels[agreed.id].dig("call", "kind")).to eq "accepted"
+    expect(labels[agreed.id]["proposal"]["x_mm"]).to eq 10.4
+  end
+
   it "exports a shot plotted by hand as a tap where it was plotted, and marks a reported miss" do
     plotted = shot(pinpointed_at: Time.current, trigger: "reported", call_ring: 9, called_at: Time.current)
     export

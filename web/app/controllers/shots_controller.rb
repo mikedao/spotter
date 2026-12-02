@@ -82,10 +82,12 @@ class ShotsController < ApplicationController
 
     # After a blind call: what the engine (and the model) made of it.
     def reveal(shot)
-      text = "You called #{shot.call_ring}; the engine scored #{format('%.1f', shot.decimal_score)} (ring #{shot.ring})"
-      model_ring = shot.estimates&.dig("model", "ring")
-      text += model_ring ? ", the model ring #{model_ring}." : "."
-      text
+      text = "You called #{shot.call_ring}; the engine scored #{format('%.1f', shot.decimal_score)} (ring #{shot.ring}"
+      if shot.scored_by_model?
+        text + " by the model), the rules ring #{shot.rules_ring}."
+      else
+        text + (shot.model_ring ? "), the model ring #{shot.model_ring}." : ").")
+      end
     end
 
     def call_params

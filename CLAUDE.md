@@ -74,7 +74,7 @@ The engine files below live in `engine/`; run engine commands from there.
 | `web/` | Rails 8.1 range screen + shot review (SQLite, Hotwire, ViewComponent, RSpec). See `web/README.md` |
 | `docs/engine-events.md` | THE contract between engine and web app. Change both sides together |
 | `probe.py` | Camera permission / resolution check |
-| `holemodel.py` | Learned hole locator, engine side (ONNX via cv2.dnn); shared crop/decode with `ml/train.py` |
+| `holemodel.py` | Learned hole locator, engine side (ONNX via cv2.dnn); shared crop/decode with `ml/train.py`. SCORES the shots since 2026-12-02 (rules in shadow) |
 | `mleval.py` | Rules (and the model) vs the shooter's calls: the baseline to beat |
 | `ml/` | Hole-locator training: own Python 3.13 + PyTorch venv, `setup.sh`, `train.py` |
 | `voicelines.py` | What the engine says, as pieces; the 19 Kokoro voices (shared with `voice/`) |
@@ -160,7 +160,7 @@ brew install python@3.13 && voice/setup.sh
 #  voice/.venv/bin/python voice/speak.py piece --voice af_heart --speed 0.8 "ready"   # CompetitiveShooter.org's training cues (its bin/export-voice-cues): another speed is cached apart, as <slug>@0.8.wav
 
 # web: Ruby 4.0.9 (rbenv; web/.ruby-version), SQLite
-cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 462 examples, 0 failures (2026-12-01)
+cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 464 examples, 0 failures (2026-12-02)
 bin/rails spotter:tls                            # https for the laptop's mic (trust storage/tls/spotter-ca.pem there)
 bin/dev                                          # http://localhost:3000 (+ https :3443), sign up (username + PIN)
 ```
@@ -259,8 +259,23 @@ Goal: a model trained on the shooter's review calls replaces the hand-written
 hole-POSITION rules. It predicts where the pellet's centre is (`scoring.py` still
 turns that into ring/decimal) and how sure it is (P(ring), meant to replace the
 fixed LINE CALL margin). Stages: dataset + baseline (DONE) -> model (DONE) ->
-SHADOW mode (DONE: reported beside the rules, rules still score) -> promote only
-once it beats the rules on held-out SESSIONS, judged on the live shadow numbers.
+SHADOW mode (DONE) -> PROMOTED (2026-12-02).
+
+**The model SCORES the shots since 2026-12-02** (the shooter, on the Scoring model page's
+"ready": 30 live sessions, rings 1550/1587 vs the rules' 1547/1595; where they differed model
+right 26, rules 15 - 23 vs 7 since blind calls, 10 vs 0 over the last 8 sessions). The shooter's
+choices: (1) flags = the model's P(ring) < 0.9 (sent as `ambiguous`, "ring uncertain") + the
+rules' OVERLAP; LINE CALL is gone (`phase1._model_row`, `MODEL_FLAG_P`); (2) a shot where the
+rules read another ring is still a BLIND call (`Shot#model_disagrees?` compares
+`rules_ring` vs `model_ring`, whoever scored); (3) on by default, `--scored-by rules` /
+`SPOTTER_SCORED_BY=rules` puts the model back in shadow (`ModelProgress.scoring?` reads the same
+env; `SPOTTER_HOLE_MODEL=none` = rules only). The model runs BEFORE the announcement now; no
+model or a failed estimate -> the rules score that shot. The rules' whole result rides along in
+`estimates.rules` (+ `estimates.scored_by` "model"); the close-ups stay centred on the RULES'
+position. `TrainingExport` keeps `proposal` = the RULES (from `estimates.rules`) and judges
+"accepted" against the rules' ring, so mleval's "rules" and train.py's accepted positions never
+become the model's own output (no self-training). Verified: demo card through the real engine
+(scored 6/9/8, rules in shadow), the reported event checked field by field, 464 specs.
 
 - **After every session** the shooter calls only the shots WORTH A LOOK (2026-11-17:
   "going through every single shot is a lot"): the rules' flags (line call, ring
@@ -1561,7 +1576,7 @@ because ISSF awards the higher value when the hole touches the line.
 - Lighting is currently front-lit with glare. Backlighting is better: the air
   rifle target's whole high-value area is black paper, where a hole is
   invisible under front light. Backlit, a hole is bright on a dark field.
-- Not yet built: the learned model SCORING (shadow only so far), CSV export, announcer personalities, piezo auto-trigger,
+- Not yet built: CSV export, announcer personalities, piezo auto-trigger,
   Raspberry Pi deployment (see "Where we left off"; the journal, reports,
   Shotmetrix export and the browser announcer are built).
 

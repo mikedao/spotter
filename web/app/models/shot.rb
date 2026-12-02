@@ -47,10 +47,19 @@ class Shot < ApplicationRecord
   def called? = called_at.present?
   def flagged? = line_call || ambiguous || overlap
 
-  # The learned model (in shadow) put this shot in a different ring than the rules.
+  # Who scored it: the learned model (since 2026-12-02, the engine's default) or
+  # the hand-written rules. The one that did not score ran beside it in shadow.
+  def scored_by_model? = estimates&.dig("scored_by") == "model"
+  def scored_by = scored_by_model? ? "model" : "rules"
+
+  # The rules' own result for a shot the model scored (estimates.rules), else
+  # the proposal columns: the review and the training set compare against it.
+  def rules_ring = scored_by_model? ? estimates.dig("rules", "ring") : ring
+  def model_ring = estimates&.dig("model", "ring")
+
+  # The rules and the model put this shot in different rings (whichever scored).
   def model_disagrees?
-    model_ring = estimates&.dig("model", "ring")
-    !model_ring.nil? && !ring.nil? && model_ring != ring
+    !model_ring.nil? && !rules_ring.nil? && model_ring != rules_ring
   end
 
   def flags

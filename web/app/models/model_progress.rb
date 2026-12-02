@@ -35,6 +35,13 @@ class ModelProgress
 
     def model_meta = dir.join("model/hole.json").exist? ? JSON.parse(dir.join("model/hole.json").read) : nil
 
+    # Does the model SCORE the shots? The engine's default since 2026-12-02 (it
+    # inherits this app's environment): SPOTTER_SCORED_BY=rules puts it back in
+    # shadow, SPOTTER_HOLE_MODEL=none turns it off.
+    def scoring?
+      ENV["SPOTTER_SCORED_BY"] != "rules" && ENV["SPOTTER_HOLE_MODEL"] != "none" && dir.join("model/hole.onnx").exist?
+    end
+
     # The live sessions (the model ran in them), from the latest summary.
     def live_sessions = (summary&.dig("per_session") || []).select { it["model_n"].to_i.positive? }
 
