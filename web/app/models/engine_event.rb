@@ -11,7 +11,7 @@
 class EngineEvent
   class Invalid < StandardError; end
 
-  TYPES = %w[ session_started ready card_off new_card paused shot shot_images unscored session_ended course announce ].freeze
+  TYPES = %w[ session_started ready card_off new_card paused shot shot_images unscored session_ended course announce camera_lag ].freeze
   IMAGES = %w[ before_image after_image closeup_before closeup_after ].freeze
 
   attr_reader :type, :session_id, :at, :data, :files
@@ -61,7 +61,14 @@ class EngineEvent
       session.start_new_card!(at:)
     end
 
-    def apply_session_ended(session) = session.tap { it.update!(status: "ended", ended_at: at) }
+    def apply_session_ended(session) = session.tap { it.update!(status: "ended", ended_at: at, camera_lag_s: nil) }
+
+    # How far behind the card the engine's camera pictures are (a slow stream: the
+    # Studio on Wi-Fi); 0 = caught up. A warning on the live target.
+    def apply_camera_lag(session)
+      seconds = data["seconds"].to_f
+      session.tap { it.update!(camera_lag_s: seconds.positive? ? seconds.round(1) : nil) }
+    end
 
     # The range officer's latest call, for the range screen's clock - and, once,
     # when the first match window opened: a shot plotted by hand before it is a

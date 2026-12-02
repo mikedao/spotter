@@ -160,7 +160,7 @@ brew install python@3.13 && voice/setup.sh
 #  voice/.venv/bin/python voice/speak.py piece --voice af_heart --speed 0.8 "ready"   # CompetitiveShooter.org's training cues (its bin/export-voice-cues): another speed is cached apart, as <slug>@0.8.wav
 
 # web: Ruby 4.0.10 (rbenv; web/.ruby-version), SQLite
-cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 473 examples, 0 failures (2026-12-02)
+cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 474 examples, 0 failures (2026-12-02)
 bin/rails spotter:tls                            # https for the laptop's mic (trust storage/tls/spotter-ca.pem there)
 bin/dev                                          # http://localhost:3000 (+ https :3443), sign up (username + PIN)
 ```
@@ -1477,6 +1477,21 @@ because ISSF awards the higher value when the hole touches the line.
   seconds later. After a SOUND with no hole yet, `score_now` looks again
   (`LATE_LOOKS` 3 x `LATE_LOOK_S` 0.6 s; movement still guarded). Verified with
   a fake mic + a hole shown 1.4 s late: old code "not scored", new code scored.
+- **Heard shots are timed by when a frame was TAKEN (2026-12-02).** The Studio had
+  dropped to Wi-Fi (en0 inactive): the Pi's frames arrived 2-4 s late, so 11 heard
+  shots of a session were looked for in pictures from BEFORE the pellet ("no new
+  hole" after 3 s; the saved frames had no hole) and the camera check found them
+  seconds later; the model was not the cause (sound to score with fresh frames
+  unchanged, median ~0.95 s). Now `_LiveCamera` reads an http stream itself
+  (`target0.MjpegStream`, not cv2) to keep ustreamer's X-Timestamp per frame;
+  QUICK_LOOK_UNTIL_S and LOOK_FOR_S count in frame-TAKEN time (wall cap
+  LOOK_CAP_S 12), looks log "(taken +x)" and store it as each look's 3rd element,
+  a camera find's `at` is its frame's capture time, and the engine sends
+  `camera_lag` (newest frame > 1 s old) -> "⚠ Camera N s behind" on the live
+  target (`practice_sessions.camera_lag_s`). The session log ends with the lag's
+  median / worst. Test a lagging stream with `camstream.py --delay SECONDS`
+  (stamps X-Timestamp): 3.5 s lag scored at 4.3 s (was "not scored"); no lag
+  0.89 s as before; a sound with no hole gives up after 3 s of frame time.
 - Never discard queued audio after scoring: a shot fired during scoring would
   be lost. The echo window handles the trap's ringing.
 - The camera stays open in a reader thread (`_LiveCamera`); release it only

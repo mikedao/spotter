@@ -37,6 +37,7 @@ class LivePanelComponent < ApplicationComponent
   def shots = @card ? @card.shots.to_a : []
   def scored = shots.select(&:scored?)
   def latest = scored.last
+  def camera_lag = (@session.camera_lag_s if @session.live? && @session.camera_lag_s.to_f.positive?)
   def stats = CardStats.new(scored, @session.target_spec, whole_rings: @session.whole_rings?)
   def spec = @session.target_spec
   def earlier_cards = @card ? @session.cards.to_a - [ @card ] : []

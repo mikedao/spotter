@@ -64,6 +64,109 @@ def is_stream(device):
     return isinstance(device, str)
 
 
+class MjpegStream:
+    """
+    An MJPEG stream over HTTP read by hand instead of cv2.VideoCapture, to keep
+    what OpenCV throws away: each frame's X-Timestamp, when ustreamer on the Pi
+    (or camstream.py) TOOK it. cv2-like: read() -> (ok, bgr), release(); plus
+    `taken`, the last frame's capture time on THIS machine's clock (its arrival
+    time if the stream sends no stamp).
+
+    Why (2026-12-02): with the Studio on Wi-Fi the Pi's frames arrived seconds
+    late, so a heard shot was looked for in pictures taken before the pellet hit,
+    "no new hole" after 3 s, and the camera check found it later. Judged by when a
+    frame was TAKEN, the engine keeps looking until it has seen the card as it was
+    after the shot, however late those frames arrive.
+
+    Clocks: the Pi's X-Timestamp is wall-clock time and was measured within ms of
+    the Mac's (2026-11-13). In case a Pi's clock is off (no network time at the
+    range), the stamp is shifted by the smallest arrival-minus-stamp seen so far
+    when that is NEGATIVE (a frame can't arrive before it was taken) or more than
+    a minute (another clock altogether): then only lag ABOVE the best seen counts.
+    """
+    BAD_CLOCK_S = 60.0
+
+    def __init__(self, url, timeout=5.0):
+        import urllib.request
+        self.url = url
+        self.resp = urllib.request.urlopen(url, timeout=timeout)
+        self.taken, self.stamped, self.dead = None, False, False
+        self.best = None                     # smallest (arrival - stamp) seen
+
+    def isOpened(self):
+        return not self.dead
+
+    def _part(self):
+        """The next part's headers (lower-case bytes) and JPEG bytes."""
+        headers = {}
+        while True:
+            line = self.resp.readline()
+            if not line:
+                raise EOFError("stream ended")
+            line = line.strip()
+            if not line:
+                if b"content-length" in headers:
+                    break
+                continue
+            if line.startswith(b"--"):
+                headers = {}
+                continue
+            k, _, v = line.partition(b":")
+            headers[k.strip().lower()] = v.strip()
+        return headers, self.resp.read(int(headers[b"content-length"]))
+
+    def read(self):
+        if self.dead:
+            return False, None
+        try:
+            headers, data = self._part()
+        except Exception:                    # a stall past the timeout, a drop, garbage
+            self.dead = True
+            return False, None
+        now = time.time()
+        bgr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+        if bgr is None:
+            return False, None
+        try:
+            stamp = float(headers[b"x-timestamp"])
+        except (KeyError, ValueError):
+            stamp = None
+        if stamp is None:
+            self.taken, self.stamped = now, False
+            return True, bgr
+        d = now - stamp
+        self.best = d if self.best is None else min(self.best, d)
+        shift = self.best if (self.best < 0 or self.best > self.BAD_CLOCK_S) else 0.0
+        self.taken, self.stamped = stamp + shift, True
+        return True, bgr
+
+    def release(self):
+        self.dead = True
+        try:
+            self.resp.close()
+        except Exception:
+            pass
+
+
+def open_stream(url):
+    """An http(s) MJPEG stream as an MjpegStream (frames with capture times), or
+    None if it can't be read that way (then use cv2.VideoCapture)."""
+    if not str(url).lower().startswith(("http://", "https://")):
+        return None
+    try:
+        s = MjpegStream(url)
+        ok, frame = s.read()
+    except Exception:
+        return None
+    if not ok:
+        s.release()
+        return None
+    h, w = frame.shape[:2]
+    print(f"camera stream {url}: {w}x{h}"
+          + ("" if s.stamped else " (no frame timestamps: lag can't be measured)"))
+    return s
+
+
 def open_camera(device, width: int, height: int):
     if is_stream(device):
         # A network stream (the Pi at the target): its own process sets the

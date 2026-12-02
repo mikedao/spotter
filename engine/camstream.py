@@ -13,6 +13,7 @@ path the engine will see, without a Pi.
 Standard library + OpenCV; serves the latest frame to every client.
 """
 import argparse
+import collections
 import json
 import signal
 import socketserver
@@ -32,10 +33,13 @@ class Camera:
     photographed after each shot, replayed as if shot live (tests and demos).
     With `hold`, the playlist stays on its first picture until go() (SIGUSR1),
     so a demo can be set up - and its recording started - before the shots;
-    the second picture then shows `first` seconds later (default `every`)."""
+    the second picture then shows `first` seconds later (default `every`).
+    With `delay`, every frame is served that many seconds after it was taken
+    (stamped with when it was taken, as ustreamer's X-Timestamp): a LAGGING
+    stream, as the Pi's over Wi-Fi was (2026-12-02), for testing."""
 
     def __init__(self, device, width, height, quality, image=None, playlist=None, every=8.0,
-                 hold=False, first=None):
+                 hold=False, first=None, delay=0.0):
         self.playlist = []
         for path in playlist or []:
             img = cv2.imread(path)
@@ -55,8 +59,9 @@ class Camera:
                 raise SystemExit(f"could not open camera {device} (camera permission?)")
             self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
             self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
-        self.quality = quality
-        self.jpeg, self.seq = None, 0
+        self.quality, self.delay = quality, delay
+        self.jpeg, self.seq, self.taken = None, 0, None
+        self.pending = collections.deque()       # (taken, jpeg) not yet served (--delay)
         self.cond = threading.Condition()
         threading.Thread(target=self._run, daemon=True).start()
 
@@ -75,10 +80,17 @@ class Camera:
             if not ok:
                 time.sleep(0.05)
                 continue
+            taken = time.time()
             ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, self.quality])
             if ok:
+                self.pending.append((taken, buf.tobytes()))
+            due = None
+            while self.pending and self.pending[0][0] <= time.time() - self.delay:
+                due = self.pending.popleft()
+            if due is not None:
                 with self.cond:
-                    self.jpeg, self.seq = buf.tobytes(), self.seq + 1
+                    self.taken, self.jpeg = due
+                    self.seq += 1
                     self.cond.notify_all()
 
     def go(self):
@@ -91,9 +103,13 @@ class Camera:
             return self.jpeg
 
     def next_jpeg(self, after_seq):
+        return self.next_frame(after_seq)[:2]
+
+    def next_frame(self, after_seq):
+        """(jpeg, seq, when it was taken)"""
         with self.cond:
             self.cond.wait_for(lambda: self.seq > after_seq, timeout=5.0)
-            return self.jpeg, self.seq
+            return self.jpeg, self.seq, self.taken
 
 
 class Server(ThreadingHTTPServer):
@@ -109,7 +125,9 @@ class Server(ThreadingHTTPServer):
 
 def make_handler(cam, fps):
     """GET /stream (or /) = MJPEG; GET /snapshot.jpg = the latest picture.
-    `cam` needs next_jpeg(after_seq) -> (jpeg, seq) and latest_jpeg().
+    `cam` needs next_jpeg(after_seq) -> (jpeg, seq) and latest_jpeg(); one with
+    next_frame(after_seq) -> (jpeg, seq, taken) also stamps each part with
+    X-Timestamp (when the frame was TAKEN, epoch seconds), as ustreamer does.
     POST, when `cam` has post(path, data, token) (the engine's LiveView):
     /trigger (a shot the BROWSER heard), /forget (a shot deleted in the web
     app) - both relayed by the web app (liveview.py)."""
@@ -155,12 +173,16 @@ def make_handler(cam, fps):
             try:
                 while True:
                     t0 = time.time()
-                    jpeg, seq = cam.next_jpeg(seq)
+                    if hasattr(cam, "next_frame"):
+                        jpeg, seq, taken = cam.next_frame(seq)
+                    else:
+                        (jpeg, seq), taken = cam.next_jpeg(seq), None
                     if jpeg is None:
                         continue
+                    stamp = f"X-Timestamp: {taken:.6f}\r\n" if taken else ""
                     self.wfile.write(
                         f"--{BOUNDARY}\r\nContent-Type: image/jpeg\r\n"
-                        f"Content-Length: {len(jpeg)}\r\n\r\n".encode() + jpeg + b"\r\n")
+                        f"Content-Length: {len(jpeg)}\r\n{stamp}\r\n".encode() + jpeg + b"\r\n")
                     time.sleep(max(0.0, gap - (time.time() - t0)))
             except (BrokenPipeError, ConnectionResetError):
                 pass
@@ -185,8 +207,11 @@ def main():
                    help="with --playlist: stay on the first image until SIGUSR1")
     p.add_argument("--first", type=float, default=None,
                    help="with --hold: seconds from SIGUSR1 to the second image (default --every)")
+    p.add_argument("--delay", type=float, default=0.0,
+                   help="serve every frame this many seconds late (a lagging stream, for tests)")
     a = p.parse_args()
-    cam = Camera(a.device, a.width, a.height, a.quality, a.image, a.playlist, a.every, a.hold, a.first)
+    cam = Camera(a.device, a.width, a.height, a.quality, a.image, a.playlist, a.every, a.hold, a.first,
+                 a.delay)
     signal.signal(signal.SIGUSR1, lambda *_: cam.go())
     srv = Server(("0.0.0.0", a.port), make_handler(cam, a.fps))
     what = (f"{len(a.playlist)} images, {a.every:g} s apart" if a.playlist

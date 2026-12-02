@@ -7,6 +7,14 @@
       <%# The "since last shot" clock, a badge over the paper's top-right corner (Settings can hide it):
           beside the latest shot it pushed "shot N · direction" under the score and the camera off a laptop screen. %>
       <%= render(ShotClockComponent.new(session: @session, shot: latest)) %>
+      <%# The engine sees the card late (a slow camera stream: Wi-Fi?): heard shots still
+          score, but only once pictures taken after them arrive. %>
+      <% if (lag = camera_lag) %>
+        <span class="absolute bottom-3 left-4 rounded bg-amber-100/95 px-2 text-sm font-semibold tabular-nums text-amber-900"
+              title="The camera's pictures reach the scorer late, so shots score late. Is the computer on Wi-Fi instead of a cable?">
+          ⚠ Camera <%= lag %> s behind
+        </span>
+      <% end %>
       <% if (group = groups.last) && group.size_mm %>
         <span class="absolute bottom-3 right-4 rounded bg-white/85 px-2 text-sm font-semibold tabular-nums text-red-700">
           Group <%= group.number %>: <%= group.size_mm %> mm<%= " (#{group_of - group.shots.size} to go)" unless group.complete %>

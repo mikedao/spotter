@@ -103,6 +103,26 @@ RSpec.describe "Engine events API" do
     expect(Shot.last).to have_attributes(status: "unscored", trigger: "reported", found_by: "reported")
   end
 
+  it "warns on the live target while the camera's pictures run late, and clears it when they catch up" do
+    post_event("session_started", { target: "pistol", rule: "pellet" })
+    post_event("camera_lag", { seconds: 3.6 })
+    expect(response).to have_http_status(:created)
+    expect(session.reload.camera_lag_s).to eq 3.6
+    expect(render_live_target).to have_text("Camera 3.6 s behind")
+
+    post_event("camera_lag", { seconds: 0 })
+    expect(session.reload.camera_lag_s).to be_nil
+    expect(render_live_target).to have_no_text("behind")
+
+    post_event("camera_lag", { seconds: 2.0 })
+    post_event("session_ended")
+    expect(session.reload.camera_lag_s).to be_nil
+  end
+
+  def render_live_target
+    Capybara.string(ApplicationController.render(LivePanelComponent.new(session: session.reload, section: :target), layout: false))
+  end
+
   it "rejects an unknown event type" do
     post_event("explode")
     expect(response).to have_http_status(:unprocessable_entity)

@@ -47,7 +47,19 @@ TRIGGER_MS = 180.0
 # every new frame is looked at until the hole shows, for up to LOOK_FOR_S after
 # the sound. A card still moving inside that window is looked at again, not
 # rejected: it may be the card settling from the hit.
+# Both windows (this one and QUICK_LOOK_UNTIL_S) count in the time a frame was
+# TAKEN, not when it arrived (2026-12-02: the Studio on Wi-Fi, the Pi's frames
+# 2-4 s late; 11 heard shots were looked for in pictures from before the pellet,
+# "not scored", then found by the camera check). With a stream's X-Timestamp
+# (target0.MjpegStream) the looks go on until a frame taken LOOK_FOR_S after the
+# sound has been seen, however late it arrives - but never past LOOK_CAP_S on
+# the clock, so a frozen stream can't hold the loop.
 LOOK_FOR_S = 3.0
+LOOK_CAP_S = 12.0
+# The range screen is told when the newest picture is older than this
+# (`camera_lag`), and again once it is back under CAMERA_OK_S.
+CAMERA_LAG_S = 1.0
+CAMERA_OK_S = 0.5
 # ...but the looks start CHEAP (2026-11-14): the hole reaches the engine's frames
 # ~0.55-0.95 s after the gun is heard (session 11, 40 heard shots: the first full
 # look at ~0.67 s saw it on only 13; a full look costs ~0.8 s, so a miss meant
@@ -58,6 +70,24 @@ LOOK_FOR_S = 3.0
 # sound to score median 2.23 -> ~1.6 s. After it (or anything unusual) the full
 # looks carry on as before, so it is never slower.
 QUICK_LOOK_UNTIL_S = 2.0
+
+
+def _looks_text(looks):
+    """A heard shot's looks for the log: "+0.67 s no hole (quick), +1.43 s hole".
+    A run of quick looks with no hole is one entry ("+0.57..+3.90 s no hole
+    (quick x48)": a lagging stream gives dozens); "(taken +x)" when the frame
+    was noticeably older than the look - the stream's lag."""
+    out, i = [], 0
+    while i < len(looks):
+        j = i
+        while j + 1 < len(looks) and looks[i][1] == looks[j + 1][1] == "no hole (quick)":
+            j += 1
+        (t0, o, _), (t1, _, ft) = looks[i], looks[j]
+        when = f"+{t0:.2f}..+{t1:.2f} s" if j > i else f"+{t0:.2f} s"
+        out.append(f"{when} {o}" + (f" x{j - i + 1}" if j > i else "")
+                   + (f" (taken {ft:+.2f})" if t1 - ft > 0.3 else ""))
+        i = j + 1
+    return ", ".join(out)
 
 
 def _outcome(res):
@@ -754,9 +784,15 @@ class _LiveCamera:
         import threading
         import time
         self.device = device
-        self.cap = target0.open_camera(device, w, h)
+        # an http stream (the Pi) is read by hand, keeping when each frame was
+        # TAKEN (target0.MjpegStream); anything else through OpenCV, where a
+        # frame's arrival is all we know
+        self.cap = target0.open_stream(device) or target0.open_camera(device, w, h)
         self.lock = threading.Lock()
         self.frame, self.seq = None, 0
+        self.taken = None                    # when the newest frame was taken (this clock)
+        self.grabbed_t = None                # ... and the newest one the last grab() used
+        self.lags = []                       # arrival minus taken, per frame (the session's numbers)
         self.last_frame_at = time.time()
         self.lost = False
         self.running = True
@@ -772,9 +808,12 @@ class _LiveCamera:
             ok, bgr = self.cap.read()
             now = time.time()
             if ok:
+                taken = getattr(self.cap, "taken", None) or now
                 with self.lock:
-                    self.frame, self.seq = bgr, self.seq + 1
+                    self.frame, self.seq, self.taken = bgr, self.seq + 1, taken
                     self.last_frame_at = now
+                if len(self.lags) < 100_000:
+                    self.lags.append(now - taken)
                 if self.lost:
                     self.lost = False
                     print("  -- camera connection restored --", flush=True)
@@ -792,7 +831,7 @@ class _LiveCamera:
                 pass
             time.sleep(self.RETRY_EVERY_S)
             if self.running:
-                self.cap = cv2.VideoCapture(self.device)
+                self.cap = target0.open_stream(self.device) or cv2.VideoCapture(self.device)
 
     def grab(self, n=8, timeout=5.0):
         """Average the next n frames that arrive AFTER this call. Raises
@@ -805,15 +844,31 @@ class _LiveCamera:
         acc, last, t0 = [], start, time.time()
         while len(acc) < n and time.time() - t0 < timeout:
             with self.lock:
-                f, sq = self.frame, self.seq
+                f, sq, taken = self.frame, self.seq, self.taken
             if sq > last and f is not None:
                 acc.append(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32))
-                last = sq
+                last, self.grabbed_t = sq, taken
             else:
                 time.sleep(0.005)
         if not acc:
             raise CameraLost(f"no frames from {self.device} in {timeout:.0f} s")
         return np.mean(acc, axis=0)
+
+    def age(self):
+        """How old the newest picture is, in seconds: how far behind the card
+        the engine sees right now (a slow stream, or one that has stalled)."""
+        import time
+        with self.lock:
+            taken = self.taken
+        return 0.0 if taken is None else max(0.0, time.time() - taken)
+
+    def lag_summary(self):
+        """'median X s, worst Y s' over the session's frames, or None."""
+        if not self.lags:
+            return None
+        v = sorted(self.lags)
+        return (f"median {v[len(v) // 2]:.2f} s, 90% under {v[int(0.9 * (len(v) - 1))]:.2f} s, "
+                f"worst {v[-1]:.2f} s")
 
     def close(self):
         # Release only once the reader has left cap.read(): releasing under a
@@ -1441,7 +1496,17 @@ def _shot_auto(a, spec):
             label = f"camera, after a sound +{heard['db']:.0f} dB"
         if after is None:
             after = cam.grab(a.frames)
-        looks = []                           # a heard shot's looks: [s after the sound, outcome]
+        # a heard shot's looks: [s after the sound, outcome, when its frame was
+        # TAKEN, s after the sound] - the two differ by the stream's lag
+        looks = []
+
+        def taken():
+            """When the newest frame used was taken (this clock)."""
+            return cam.grabbed_t or time.time()
+
+        def looking():
+            return taken() - at < LOOK_FOR_S and time.time() - at < LOOK_CAP_S
+
         if trigger == "sound" and st.get("tf_b") is not None and not st["dirty"]:
             # CHEAP LOOKS first (QUICK_LOOK_UNTIL_S): every new frame against the
             # baseline under its own fit; stop at the frame showing the hole (it
@@ -1449,10 +1514,10 @@ def _shot_auto(a, spec):
             # No movement check here (~0.1 s a frame): the full scoring below
             # checks it on the frame that showed something, as before.
             t_q = time.time()
-            while t_q - at < QUICK_LOOK_UNTIL_S:
+            while taken() - at < QUICK_LOOK_UNTIL_S and t_q - at < LOOK_CAP_S:
                 if _quick_new_hole(st["before"], st["tf_b"], after, st["tf_b"], spec) is not None:
                     break
-                looks.append([round(t_q - at, 2), "no hole (quick)"])
+                looks.append([round(t_q - at, 2), "no hole (quick)", round(taken() - at, 2)])
                 after = cam.grab(1)
                 t_q = time.time()
         t_first = time.time()
@@ -1518,7 +1583,7 @@ def _shot_auto(a, spec):
 
         moving = (not quiet and tf_a is not None and
                   _scene_moving(st["before"], st["tf_b"], after, tf_a, spec))
-        if moving and not (trigger == "sound" and time.time() - at < LOOK_FOR_S):
+        if moving and not (trigger == "sound" and looking()):
             return reject_moving(after)
         res = {"moving": True} if moving else None
         if not moving:
@@ -1537,8 +1602,8 @@ def _shot_auto(a, spec):
         # frame came before the pellet. Each look is logged and kept with the
         # shot (estimates.timing), to measure how long the card really takes.
         if trigger == "sound":
-            looks.append([round(t_first - at, 2), _outcome(res)])
-            while not (res is not None and res.get("found")) and time.time() - at < LOOK_FOR_S:
+            looks.append([round(t_first - at, 2), _outcome(res), round(taken() - at, 2)])
+            while not (res is not None and res.get("found")) and looking():
                 after = cam.grab(a.frames)
                 t_look = time.time()
                 tf_l, info_l = locate_info(after)
@@ -1551,8 +1616,8 @@ def _shot_auto(a, spec):
                         res = _score_pair(a, spec, st["before"], st["tf_b"], after, n,
                                           tf=tf_l, geo=info_l, verbose=a.verbose,
                                           prior=st["prior"])
-                looks.append([round(t_look - at, 2), _outcome(res)])
-            print("  looks: " + ", ".join(f"+{t:.2f} s {o}" for t, o in looks)
+                looks.append([round(t_look - at, 2), _outcome(res), round(taken() - at, 2)])
+            print("  looks: " + _looks_text(looks)
                   + f"; done {time.time() - at:.2f} s after the sound", flush=True)
             if res is not None and res.get("moving"):
                 return reject_moving(after)
@@ -1807,6 +1872,9 @@ def _shot_auto(a, spec):
                 # (~4 fps arrive) waiting for 2 made a check ~1.3 s, not ~0.7 s
                 frame = cam.grab(1)
                 t_frame = time.time()
+                # a camera find's time is when its frame was TAKEN: on a lagging
+                # stream, arrival is seconds late (a match window's end)
+                seen = cam.grabbed_t or t_frame
                 # QUIET VIEW, FAST (2026-11-12): with the focus locked the card
                 # sits still to ~1-3 um, so the baseline's own fit holds - no
                 # ~0.35 s re-fit and no registration, ~0.4 s a check instead of
@@ -1834,7 +1902,7 @@ def _shot_auto(a, spec):
                     time.sleep(max(0.0, SECOND_LOOK_S - (time.time() - t_frame)))
                     last_trig = time.time() - t_audio0   # mute its late sound
                     base = st["before"]
-                    if not score_now("camera - no sound heard", trigger="camera"):
+                    if not score_now("camera - no sound heard", trigger="camera", at=seen):
                         st["ghosts"] = (base, ghosts + [pos])
                     return
                 tf_now = locate(frame)
@@ -1937,9 +2005,38 @@ def _shot_auto(a, spec):
                     w["cand"] = None
                     last_trig = time.time() - t_audio0   # mute its late sound
                     # the frame that confirmed it is fresh: score that one
-                    score_now("camera - no sound heard", trigger="camera", after=frame)
+                    score_now("camera - no sound heard", trigger="camera", after=frame, at=seen)
                 else:
                     w["cand"] = pos
+
+            def watch_lag():
+                """How far behind the card the camera's pictures are (cam.age):
+                over CAMERA_LAG_S for a second -> logged and sent to the range
+                screen (`camera_lag`, a warning on the target), updated while it
+                lasts, and `camera_lag` 0 once under CAMERA_OK_S for two seconds.
+                Heard shots still score (their looks wait for a frame taken after
+                the sound); they just come later."""
+                now, age = time.time(), cam.age()
+                lag = st.setdefault("lag", {"on": False, "since": None, "sent": 0.0, "at": 0.0})
+                over = age > (CAMERA_OK_S if lag["on"] else CAMERA_LAG_S)
+                if over != lag["on"]:
+                    lag["since"] = lag["since"] or now
+                    if now - lag["since"] < (1.0 if over else 2.0):
+                        return
+                    lag["on"], lag["since"] = over, None
+                    if over:
+                        print(f"  ! the camera's pictures are {age:.1f} s behind (a slow "
+                              "stream: Wi-Fi?) - heard shots wait for them", flush=True)
+                    else:
+                        print("  -- the camera has caught up --", flush=True)
+                    lag["sent"], lag["at"] = (round(age, 1) if over else 0.0), now
+                    emit("camera_lag", {"seconds": lag["sent"]})
+                    return
+                lag["since"] = None
+                # while behind: the new figure every 5 s, if it moved by half a second
+                if lag["on"] and now - lag["at"] >= 5.0 and abs(age - lag["sent"]) >= 0.5:
+                    lag["sent"], lag["at"] = round(age, 1), now
+                    emit("camera_lag", {"seconds": lag["sent"]})
 
             def refind():
                 """A fresh baseline from the card as it sits now (the shooter
@@ -2069,6 +2166,7 @@ def _shot_auto(a, spec):
                 except queue.Empty:
                     blk = None
                 _track_announcements(st["ann"])
+                watch_lag()
                 # "The results are final": end the session as Stop would, with
                 # its final check for an unscored hole.
                 if ro is not None and ro.done and time.time() - ro.finished > 3.0:
@@ -2228,6 +2326,8 @@ def _shot_auto(a, spec):
             rep.close()
     print(f"\n  session: {st['scored']} shot(s) scored over "
           f"{st['card_no']} card(s)")
+    if cam.lag_summary():
+        print(f"  camera pictures arrived behind the card: {cam.lag_summary()}")
     _print_log(max(st["scored"], 1))
 
 
