@@ -760,6 +760,11 @@ from there). The user commits; don't commit unless asked.
   about the side-by-side layout must resize to landscape. Device emulation
   (`Emulation.setDeviceMetricsOverride`) sticks to the shared browser - clear it
   after (range_screen_spec does). `main` pads by `env(safe-area-inset-*)`.
+- **Right column, compact (2026-12-02, the shooter: the whole target on the left, more packed on the right):** live,
+  the site's plan block renders INSIDE `#range_side` (`SitePlanBlockComponent compact: true`: name, shots and
+  instructions in small type, the send status under "more"), not above the grid - above it, it pushed the
+  target's bottom off the window (the target is sized `100svh - 7.5rem`, the header only). The card's numbers are
+  `CardStatsComponent compact: true` (five to a row, small labels); the card page keeps the full one.
 - **The range screen's header NEVER MOVES** (2026-11-19, the shooter on the iPad in a
   match: buttons staggered over two rows, jumping with each status). Title + pill
   left (truncate, the title first); ONE toolbar right: Pause / Re-find / Stop

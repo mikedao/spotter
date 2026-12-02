@@ -28,7 +28,8 @@
 
   <%# What the plan set for this session: a block of the old yml plan, or of the plan on CompetitiveShooter.org. %>
   <%= render(PlanBlockComponent.new(session: @session)) %>
-  <%= render(SitePlanBlockComponent.new(session: @session)) %>
+  <%# Live, the site's plan block sits in the right column (compact), so the target has the full height. %>
+  <%= render(SitePlanBlockComponent.new(session: @session)) unless @session.live? %>
   <%= render(SitePlanLinkComponent.new(session: @session)) %>
 
   <%# Target (sized by the window's height) and a right column capped at 32rem,
@@ -45,6 +46,7 @@
       <%= render(LivePanelComponent.new(session: @session, section: :target)) %>
       <%# An iPad upright (tall:): the panels in two columns under the target. %>
       <div id="range_side" class="space-y-3 short:col-start-2 short:row-start-2 tall:grid tall:grid-cols-2 tall:items-start tall:gap-3 tall:space-y-0">
+        <%= render(SitePlanBlockComponent.new(session: @session, compact: true)) %>
         <%= render(CoursePanelComponent.new(session: @session)) %>
         <%= render(LivePanelComponent.new(session: @session, section: :latest)) %>
         <%= render(LiveCameraComponent.new(session: @session)) %>

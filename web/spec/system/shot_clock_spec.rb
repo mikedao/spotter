@@ -24,6 +24,8 @@ RSpec.describe "Shot clock on the range screen" do
       window.addEventListener("announcer:tone", (e) => window.tones.push(e.detail.kind))
     JS
 
+    # live, the plan block sits in the right column, so the target keeps the full height
+    expect(page).to have_css("#range_side [data-plan-block]", text: "One shot every 3 to 5 seconds.")
     expect(page).to have_css("[data-controller='shot-clock'][data-state='early']")
     expect(page).to have_css("[data-controller='shot-clock'][data-state='window']", wait: 5)
     expect(page).to have_css("[data-controller='shot-clock'][data-state='late']", wait: 5)

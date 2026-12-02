@@ -100,7 +100,7 @@
   <%# tall: in two columns; without a match clock it is the odd one out, so it
       takes the whole row. %>
   <div id="<%= dom_id %>" class="<%= "tall:col-span-2" unless @session.course %>">
-    <%= render(CardStatsComponent.new(stats:, group_of:)) %>
+    <%= render(CardStatsComponent.new(stats:, group_of:, compact: true)) %>
   </div>
 <% when :list %>
   <div id="<%= dom_id %>" class="space-y-4 tall:col-span-2">

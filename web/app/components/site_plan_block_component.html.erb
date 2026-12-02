@@ -1,5 +1,14 @@
 <%# The instructions are always in view (the shooter wants the reminder while shooting). %>
-<details class="group rounded-lg border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40" data-plan-block data-site-block="<%= block.id %>">
+<details class="group rounded-lg border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/40<%= " tall:col-span-2" if @compact %>" data-plan-block data-site-block="<%= block.id %>">
+  <% if @compact %>
+  <summary class="flex cursor-pointer flex-wrap items-baseline gap-x-2 gap-y-0.5 px-3 py-2 select-none">
+    <span class="shrink-0 self-center rounded bg-blue-600 px-1.5 text-xs font-medium leading-5 text-white">Plan</span>
+    <span class="min-w-0 text-sm font-semibold"><%= block.name %></span>
+    <% if block.shots %><span class="shrink-0 text-xs tabular-nums text-gray-700 dark:text-gray-200"><%= block.shots %> shots</span><% end %>
+    <span class="ml-auto shrink-0 text-xs text-gray-600 dark:text-gray-300"><span class="group-open:hidden">more ▾</span><span class="hidden group-open:inline">less ▴</span></span>
+    <span class="basis-full text-sm leading-snug text-gray-800 dark:text-gray-100" data-plan-instructions><%= block.instructions %></span>
+  </summary>
+  <% else %>
   <summary class="flex min-h-11 cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2 select-none">
     <span class="shrink-0 self-center rounded bg-blue-600 px-2 py-0.5 text-sm font-medium text-white">Plan</span>
     <span class="min-w-0 font-semibold"><%= block.name %></span>
@@ -10,7 +19,9 @@
     <% words, tone = status %>
     <span class="basis-full text-sm font-medium <%= tone_class(tone) %>" data-site-status><%= words %></span>
   </summary>
+  <% end %>
   <div class="flex flex-wrap items-center gap-3 border-t border-blue-200 px-4 py-3 text-sm text-gray-700 dark:border-blue-900 dark:text-gray-200">
+    <% if @compact %><% words, tone = status %><span class="basis-full font-medium <%= tone_class(tone) %>" data-site-status><%= words %></span><% end %>
     <span>
       <% if block.course == "match" %>Match: the range officer runs the clock. <% end %>
       Cards of <%= block.per_card %><% if session.group_of %>, measured in groups of <%= session.group_of %><% end %>.

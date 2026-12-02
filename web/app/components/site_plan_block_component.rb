@@ -4,7 +4,10 @@
 # (fl-shooters docs/plans/training-plans.md "The Spotter link", decision 7; sent whole since
 # 2026-11-30 through SiteSessionSender, fl-shooters docs/plans/spotter-sessions.md).
 class SitePlanBlockComponent < ApplicationComponent
-  def initialize(session:) = (@session, @block = session, session.site_found)
+  # compact: in the live range screen's right column (2026-12-02, the shooter: the
+  # whole target on the left) - the name and instructions in small type, the rest
+  # under "more".
+  def initialize(session:, compact: false) = (@session, @block, @compact = session, session.site_found, compact)
 
   def render? = @block.present?
 
