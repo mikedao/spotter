@@ -80,6 +80,21 @@ class LivePanelComponent < ApplicationComponent
                       class: "h-9 cursor-pointer rounded-md border border-amber-500 px-3 text-sm font-medium text-amber-800 hover:bg-amber-50 dark:border-amber-600 dark:text-amber-200 dark:hover:bg-amber-950"
   end
 
+  # The card's total and average per shot (the shooter, 2026-12-02), as the session
+  # is scored (whole rings for pistol practice, else decimals). Not on an upright
+  # tablet (tall:): its card numbers sit right beside, and the line pushed this panel
+  # off the first screen.
+  def card_totals
+    s = stats
+    tag.dl(class: "flex items-baseline gap-2 whitespace-nowrap tabular-nums tall:hidden", "aria-label": "Card #{card_number} so far") do
+      safe_join([ [ "Total", s.score ], [ "Avg", s.score_average ] ].map do |label, value|
+        tag.div(class: "flex items-baseline gap-1") do
+          safe_join([ tag.dt(label, class: "text-xs"), tag.dd(value.to_s, class: "text-base font-semibold text-gray-900 dark:text-gray-100") ])
+        end
+      end)
+    end
+  end
+
   # The latest shot's arrow: CSS degrees clockwise from pointing right (screen y
   # is down, target y is UP), or nil when the shot reads "center" (a dot instead).
   def direction_angle(shot)

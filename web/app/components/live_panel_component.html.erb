@@ -40,9 +40,11 @@
                 <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
               </svg>
             <% end %>
-            <span class="text-2xl text-gray-600 short:text-lg dark:text-gray-300">
+            <div class="text-2xl text-gray-600 short:text-lg dark:text-gray-300">
               <%= latest.stage_label || "shot #{latest.number}" %> · <%= latest.direction %><%= " · inner ten" if latest.final_inner_ten? %>
-            </span>
+              <%# The card so far, under the shot's words (the score beside it is taller, so no extra height). %>
+              <%= card_totals %>
+            </div>
           </div>
           <% if latest.penalized? %>
             <p class="mt-2 font-medium text-red-700 dark:text-red-300"><%= latest.penalty.upcase_first %> - scores zero</p>
