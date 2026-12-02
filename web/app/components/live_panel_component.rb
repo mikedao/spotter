@@ -68,6 +68,18 @@ class LivePanelComponent < ApplicationComponent
     last if last&.unscored? && last.after_image.attached? && @session.live?
   end
 
+  # "Missed shot": the scorer missed a hole you can see - the engine looks now, and
+  # what it can't find opens in the plot dialog to tap (MissedShotsController). In
+  # the chips' row, so the panel is no taller (the camera must stay in view).
+  def missed_button
+    return unless @session.live?
+
+    helpers.button_to "Missed shot", helpers.practice_session_missed_shot_path(@session),
+                      form: { data: { turbo_frame: "plot" }, class: "ml-auto shrink-0" },
+                      title: "The scorer missed a hole: look again, or tap it yourself",
+                      class: "h-9 cursor-pointer rounded-md border border-amber-500 px-3 text-sm font-medium text-amber-800 hover:bg-amber-50 dark:border-amber-600 dark:text-amber-200 dark:hover:bg-amber-950"
+  end
+
   # The latest shot's arrow: CSS degrees clockwise from pointing right (screen y
   # is down, target y is UP), or nil when the shot reads "center" (a dot instead).
   def direction_angle(shot)

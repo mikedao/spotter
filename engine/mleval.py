@@ -254,6 +254,8 @@ def summarize(labels):
     return {
         "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "shots": len(labels), "pinpointed": len(labels) - len(rules),
+        # "Missed shot" presses: holes the rules didn't score on their own
+        "reported_missed": sum(bool(lb.get("reported_missed")) for lb in labels),
         "sessions": len({lb["session_id"] for lb in labels}),
         "kinds": kinds,
         "ring": {m: ring_stats(rules, m) for m in methods},
@@ -299,6 +301,8 @@ def report(s, labels, previous=None):
     print(f"\nSCORING RULES vs YOUR CALLS - {s['shots']} called shots, {s['sessions']} session(s)")
     print(f"  {k['tapped']} tapped, {k['accepted']} accepted as scored, {k['ring_only']} ring changed without a tap"
           + (f"; {s['pinpointed']} scored by hand (left out)" if s["pinpointed"] else ""))
+    if s.get("reported_missed"):
+        print(f"  {s['reported_missed']} hole(s) the scorer missed (you pressed Missed shot)")
 
     print("\nRING agreement with your call (every call)")
     for m, r in s["ring"].items():

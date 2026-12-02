@@ -1,0 +1,7 @@
+<%# Waiting for the engine's look at the card; asks again until it answers. %>
+<%= render layout: "missed_shots/panel",
+           locals: { title: "Missed shot",
+                     attrs: { data: { controller: "frame-poll",
+                                      frame_poll_url_value: practice_session_missed_shot_path(@session, since: @since, t: (Time.current.to_f * 1000).to_i) } } } do %>
+  <p class="text-gray-700 dark:text-gray-200" role="status">Looking at the card…</p>
+<% end %>

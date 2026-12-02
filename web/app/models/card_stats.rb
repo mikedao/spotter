@@ -95,7 +95,7 @@ class CardStats
   # How the engine found the shots - "7 heard · 2 seen · 1 seen/heard" - so the
   # shooter can see how well the sound trigger works against the camera alone.
   def found_by = shots.group_by(&:found_by).transform_values(&:size)
-  def found_by_text = %w[ heard seen seen/heard ].filter_map { |k| "#{found_by[k]} #{k}" if found_by[k] }.join(" · ").presence
+  def found_by_text = %w[ heard seen seen/heard reported ].filter_map { |k| "#{found_by[k]} #{k}" if found_by[k] }.join(" · ").presence
 
   # Seconds from the sound to the score, the middle of the shots that have one
   # (heard and seen/heard): a slowdown over a session shows here.

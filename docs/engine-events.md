@@ -63,7 +63,7 @@ y UP**.
 | field | |
 |---|---|
 | `engine_shot_id` | the engine's log number ("044") |
-| `trigger` | `sound` / `camera` / `final_check` / `sound_camera` (a sound whose capture was too early, then the camera check found it within 20 s: heard AND seen; `at` = the sound) |
+| `trigger` | `sound` / `camera` / `final_check` / `sound_camera` (a sound whose capture was too early, then the camera check found it within 20 s: heard AND seen; `at` = the sound); `reported` = the shooter pressed "Missed shot" (the web app's `POST /missed` to the live view): looked at then, `at` = the press. An `unscored` one has the reason "the scorer missed it (you reported it)" and is the shooter's to plot; the web app then tells the engine of the plotted shot (`POST /plotted`) |
 | `sound_db` | loudness over the room floor, when triggered by sound (also `sound_camera`) |
 | `detect_s` | seconds from the sound to the score (`sound` / `sound_camera`; null for a camera find) |
 | `x_mm`, `y_mm`, `r_mm` | scored position (the rule's choice of estimate) |

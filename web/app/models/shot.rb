@@ -22,9 +22,11 @@ class Shot < ApplicationRecord
   STATUSES = %w[ scored unscored ].freeze
   # How the engine came to score it: a sound ("heard"), the camera check with
   # no sound before it ("seen"), or a sound whose picture came too early and the
-  # camera check found it right after ("seen/heard" - the Pi stream's lag).
-  TRIGGERS = %w[ sound camera final_check sound_camera ].freeze
-  FOUND_BY = { "sound" => "heard", "sound_camera" => "seen/heard" }.freeze
+  # camera check found it right after ("seen/heard" - the Pi stream's lag), or the
+  # shooter pressed "Missed shot" ("reported": the scorer missed the hole; unscored,
+  # it is plotted by hand - a case the learned model should learn from).
+  TRIGGERS = %w[ sound camera final_check sound_camera reported ].freeze
+  FOUND_BY = { "sound" => "heard", "sound_camera" => "seen/heard", "reported" => "reported" }.freeze
 
   validates :status, inclusion: { in: STATUSES }
 
@@ -33,6 +35,7 @@ class Shot < ApplicationRecord
   after_commit :resend_to_site, on: %i[ update destroy ]
 
   def found_by = FOUND_BY.fetch(trigger, "seen")
+  def reported_missed? = trigger == "reported"
   validates :trigger, inclusion: { in: TRIGGERS }, allow_nil: true
   validates :call_ring, inclusion: { in: 0..10 }, allow_nil: true
   validates :call_decimal, numericality: { in: 0..10.9 }, allow_nil: true
@@ -124,7 +127,10 @@ class Shot < ApplicationRecord
       card.shots.where(status: "scored").where(number: number..).update_all("number = number + 1")
       update!(status: "scored", number:, x_mm:, y_mm:, r_mm: Math.hypot(x_mm, y_mm), rule: "pellet",
               decimal_score: score.decimal, ring: score.ring, inner_ten: score.inner_ten,
-              estimates: { "closeup" => closeup }, pinpointed_at: Time.current, **course_place(session))
+              estimates: { "closeup" => closeup }, pinpointed_at: Time.current, **course_place(session),
+              # the shooter placed it: that is their call (the ring as placed), so it
+              # goes into the training set without waiting for a review
+              call_ring: score.ring, called_at: Time.current)
       closeups.each { |name, jpeg| public_send(name).attach(io: StringIO.new(jpeg), filename: "#{name}.jpg", content_type: "image/jpeg") }
     end
     self
@@ -154,8 +160,8 @@ class Shot < ApplicationRecord
       scored = session.shots.where(status: "scored").where.not(id:).order(:fired_at)
       neighbour = scored.where(fired_at: ...fired_at).last || scored.where("fired_at > ?", fired_at).first
       stage = if session.match_from then fired_at >= session.match_from ? "match" : "sighter"
-              else neighbour&.stage || "sighter"
-              end
+      else neighbour&.stage || "sighter"
+      end
       return { stage: } unless stage == "match"
 
       n = (scored.where(fired_at: ...fired_at).maximum(:match_number) || 0) + 1

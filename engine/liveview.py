@@ -22,6 +22,15 @@ web app; handed to on_trigger with its time as this machine's clock had it.
 POST /forget {shots: [{x_mm, y_mm, at, on_card, match}]} (same token): shots the
 shooter DELETED in the web app, so the engine stops counting them (on_forget):
 its spoken "shot N" and "that's 10" follow the web app's numbers again.
+
+POST /missed {} (same token): the shooter pressed "Missed shot" - the scorer
+missed a hole. on_missed: the engine looks at the card now, as it would after a
+sound; what it can't find comes back as an unscored capture to plot by hand.
+
+POST /plotted {shots: [{x_mm, y_mm, at, on_card, match}]} (same token): shots the
+shooter PLOTTED by hand (ShotPinpoint), which the engine never scored itself
+(on_plotted): it counts them, checks overlaps against them, and takes them into
+its baseline.
 """
 import threading
 import time
@@ -37,9 +46,10 @@ LOST_BGR = (40, 40, 220)
 
 class LiveView:
     def __init__(self, cam, spec, geometry=lambda: None, width=960, quality=70, fps=4.0,
-                 on_trigger=None, on_forget=None, token=None):
+                 on_trigger=None, on_forget=None, on_missed=None, on_plotted=None, token=None):
         self.cam, self.spec, self.geometry = cam, spec, geometry
         self.on_trigger, self.on_forget, self.token = on_trigger, on_forget, token
+        self.on_missed, self.on_plotted = on_missed, on_plotted
         self.width, self.quality, self.gap = width, quality, 1.0 / fps
         self.lock = threading.Lock()
         self.jpeg, self.made_at, self.seq = None, 0.0, 0
@@ -91,17 +101,41 @@ class LiveView:
             return self.trigger(data, token)
         if path == "/forget":
             return self.forget(data, token)
+        if path == "/plotted":
+            return self.plotted(data, token)
+        if path == "/missed":
+            return self.missed(token)
         return None
+
+    @staticmethod
+    def _shots(data):
+        return [{"x_mm": float(s["x_mm"]), "y_mm": float(s["y_mm"]), "at": float(s["at"]),
+                 "on_card": bool(s.get("on_card")), "match": bool(s.get("match"))}
+                for s in data["shots"]]
 
     def forget(self, data, token):
         if self.on_forget is None:
             return None
         if self.token and token != self.token:
             return False
-        shots = [{"x_mm": float(s["x_mm"]), "y_mm": float(s["y_mm"]), "at": float(s["at"]),
-                  "on_card": bool(s.get("on_card")), "match": bool(s.get("match"))}
-                 for s in data["shots"]]
-        self.on_forget(shots)
+        self.on_forget(self._shots(data))
+        return True
+
+    def plotted(self, data, token):
+        if self.on_plotted is None:
+            return None
+        if self.token and token != self.token:
+            return False
+        self.on_plotted(self._shots(data))
+        return True
+
+    def missed(self, token):
+        """"Missed shot": on_missed({at}) - when the shooter pressed it."""
+        if self.on_missed is None:
+            return None
+        if self.token and token != self.token:
+            return False
+        self.on_missed({"at": time.time()})
         return True
 
     def trigger(self, data, token):

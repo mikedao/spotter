@@ -149,7 +149,33 @@
       <% end %>
     <% end %>
 
-    <%# 5. Behind the scenes %>
+    <%# 5. Holes the scorer missed ("Missed shot" on the range screen) %>
+    <% if @missed.any? %>
+      <% plotted = @missed.count(&:pinpointed?) %>
+      <% found = @missed.count { it.scored? && !it.pinpointed? } %>
+      <%= render(CardComponent.new(title: "Holes the scorer missed")) do %>
+        <p class="mb-2 text-sm <%= muted %>">
+          You pressed Missed shot <%= pluralize(@missed.size, "time") %>: <%= plotted %> plotted by you,
+          <%= found %> found by the engine once asked<%= ", #{@missed.size - plotted - found} not plotted yet" if @missed.size > plotted + found %>.
+          The ones you plotted go into training as your taps.
+        </p>
+        <table class="w-full text-left text-sm tabular-nums">
+          <thead class="<%= muted %>"><tr><th class="<%= th %>">Shot</th><th class="<%= th %>">When</th><th class="<%= th %>">Score</th><th class="<%= th %>">How</th></tr></thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+            <% @missed.first(10).each do |shot| %>
+              <tr>
+                <td class="<%= td %>"><%= link_to "Shot ##{shot.id}", shot_path(shot), class: "text-blue-700 hover:underline dark:text-blue-300" %></td>
+                <td class="<%= td %>"><%= l(shot.fired_at, format: "%b %-d, %H:%M") %></td>
+                <td class="<%= td %>"><%= shot.scored? ? format("%.1f", shot.final_decimal) : "–" %></td>
+                <td class="<%= td %>"><%= shot.pinpointed? ? "plotted by you" : (shot.scored? ? "found by the engine" : "not plotted yet") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+    <% end %>
+
+    <%# 6. Behind the scenes %>
     <details class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
       <summary class="cursor-pointer font-medium">Behind the scenes: training checks, position and confidence</summary>
       <div class="mt-4 space-y-6">

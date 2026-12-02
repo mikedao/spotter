@@ -3,7 +3,7 @@
 <%= turbo_frame_tag "plot" do %>
   <div class="p-4 sm:p-5">
     <div class="mb-1 flex items-start justify-between gap-3">
-      <h2 class="text-lg font-semibold">Card <%= @shot.card.number %>: shot not scored</h2>
+      <h2 class="text-lg font-semibold"><%= @shot.reported_missed? ? "Card #{@shot.card.number}: tap the hole the scorer missed" : "Card #{@shot.card.number}: shot not scored" %></h2>
       <button type="button" data-action="plot-dialog#close" aria-label="Close"
               class="-mr-2 -mt-1 grid size-9 cursor-pointer place-items-center rounded-md opacity-70 hover:opacity-100">✕</button>
     </div>

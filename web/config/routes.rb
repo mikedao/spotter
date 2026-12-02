@@ -39,6 +39,7 @@ Rails.application.routes.draw do
     post :resume, on: :member, path: "continue"   # carry on a finished practice session from today
     get :camera, on: :member   # the live camera picture, relayed from the engine
     post :trigger, on: :member # a shot the range screen's browser heard (mic "browser"), relayed to the engine
+    resource :missed_shot, only: %i[ create show ]   # "Missed shot": the engine looks now; plot what it can't find
     resource :shotmetrix, only: :show, controller: "shotmetrix"   # the session as Shotmetrix QR codes
     resource :report, only: :show   # the session as a printable report (Save as PDF)
     resources :cards, only: %i[ show destroy ], param: :number   # any card of the session, its shots deletable

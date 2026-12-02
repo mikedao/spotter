@@ -13,8 +13,13 @@ class Announcement
     lead = shot.sighter? ? "sighter" : "shot #{shot.match_number || shot.number}"
     words = [ spoken_score(shot), spoken_direction(shot) ]
     words << "inner ten" if shot.final_inner_ten?
-    new(shot.practice_session, { "kind" => "ok", "plain_kind" => "ok",
-                                 "sentences" => [ { "pieces" => [ lead ] }, { "pieces" => words } ] })
+    sentences = [ { "pieces" => [ lead ] }, { "pieces" => words } ]
+    # The shot that fills the card, as the engine says it: "that's 10. new card please"
+    if (per_card = shot.practice_session.per_card) && shot.number == per_card &&
+       shot.card.shots.where(status: "scored").count == per_card
+      sentences += [ { "pieces" => [ "that's #{per_card}" ] }, { "pieces" => [ "new card please" ] } ]
+    end
+    new(shot.practice_session, { "kind" => "ok", "plain_kind" => "ok", "sentences" => sentences })
   end
 
   # The score as the engine says it (phase1._spoken_score): the RING below 10,

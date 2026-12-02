@@ -46,6 +46,14 @@ RSpec.describe TrainingExport do
     expect(kinds).to eq(tapped.id => "tapped", accepted.id => "accepted", ring_only.id => "ring_only")
   end
 
+  it "exports a shot plotted by hand as a tap where it was plotted, and marks a reported miss" do
+    plotted = shot(pinpointed_at: Time.current, trigger: "reported", call_ring: 9, called_at: Time.current)
+    export
+    label = index.sole
+    expect(label).to include("shot_id" => plotted.id, "pinpointed" => true, "reported_missed" => true)
+    expect(label["call"]).to include("kind" => "tapped", "x_mm" => 10.0, "y_mm" => -6.0)
+  end
+
   it "mirrors the database: a second run writes no pictures again and removes shots no longer called" do
     keep = shot(call_ring: 9, called_at: Time.current)
     gone = shot(call_ring: 9, called_at: Time.current)

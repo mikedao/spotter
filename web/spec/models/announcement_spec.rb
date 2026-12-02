@@ -92,4 +92,16 @@ RSpec.describe Announcement do
       expect(out.strip.split("|")).to eq [ "9", "8", "0", "10.0", "10.7" ]
     end
   end
+
+  it "ends a plotted shot that fills the card as the engine would: that's 10, new card please" do
+    session.update!(per_card: 10)
+    card = create(:card, practice_session: session)
+    (1..9).each { create(:shot, card:, number: it) }
+    tenth = create(:shot, card:, number: 10, x_mm: 0.0, y_mm: -9.0, ring: 9, decimal_score: 9.2)
+    sentences = described_class.for_shot(tenth).payload[:sentences].map { |s| s.map(&:first) }
+    expect(sentences.first).to eq([ "shot 10" ])
+    expect(sentences.last(2)).to eq([ [ "that's 10" ], [ "new card please" ] ])
+    ninth = card.shots.find_by(number: 9)
+    expect(described_class.for_shot(ninth).payload[:sentences].flatten).not_to include("new card please")
+  end
 end

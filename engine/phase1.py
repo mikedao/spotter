@@ -1221,6 +1221,8 @@ def _shot_auto(a, spec):
     browser_mic = a.mic is not None and a.mic.lower() == "browser"
     ext = queue.Queue()                    # sounds heard elsewhere: {at, over_db, len_ms}
     forgotten = queue.Queue()              # shots deleted in the web app (liveview /forget)
+    reported = queue.Queue()               # "Missed shot" pressed (liveview /missed): {at}
+    plotted = queue.Queue()                # shots plotted by hand in the web app (liveview /plotted)
     if camera_only:
         idx, info = None, {"name": "no microphone (camera only)",
                            "default_samplerate": 16000, "max_input_channels": 1}
@@ -1308,11 +1310,14 @@ def _shot_auto(a, spec):
         from liveview import LiveView
         view_srv = LiveView(cam, spec, geometry=lambda: st.get("tf_b"),
                             on_trigger=ext.put if browser_mic else None,
-                            on_forget=forgotten.put,
+                            on_forget=forgotten.put, on_missed=reported.put,
+                            on_plotted=plotted.put,
                             token=os.environ.get("SPOTTER_TOKEN")).serve(a.stream_port)
         print(f"  live view: http://127.0.0.1:{a.stream_port}/snapshot.jpg (and /stream)")
-        # The web app sends /forget only to an engine that printed this.
+        # The web app sends each of these only to an engine that printed it.
         print("  forget deleted shots: POST /forget", flush=True)
+        print("  report a missed shot: POST /missed", flush=True)
+        print("  plotted shots: POST /plotted", flush=True)
 
     # The web app (web/), when asked: every event below is also posted there.
     rep = None
@@ -1514,8 +1519,11 @@ def _shot_auto(a, spec):
             for tag, img in (("before", st["before"]), ("after", after)):
                 cv2.imwrite(str(sdir / f"unscored_{stamp}_{tag}.png"),
                             np.clip(img, 0, 255).astype(np.uint8))
-            why = ("could NOT LOCATE THE TARGET in the after frame"
-                   if res is None else "no new hole on the card")
+            why = ("could NOT LOCATE THE TARGET in the after frame" if res is None else
+                   # "Missed shot" pressed: the hole is there, the rules can't
+                   # see it - a capture to plot by hand, and a case to learn from
+                   "the scorer missed it (you reported it)" if trigger == "reported" else
+                   "no new hole on the card")
             print(f"  {why} - not scored, baseline kept. Frames: "
                   f"{sdir}/unscored_{stamp}_*.png\n", flush=True)
             emit("unscored", {"reason": why, "trigger": trigger},
@@ -1945,6 +1953,53 @@ def _shot_auto(a, spec):
                       "new baseline) --\n", flush=True)
                 say("ready", msg)
 
+            def report_missed():
+                """"Missed shot" (the range screen's button): the shooter saw a
+                hole nothing scored. Look now, as after a sound: the rules may
+                find it (the sound was missed and the camera check hadn't yet);
+                else it is reported unscored, "the scorer missed it", for the
+                shooter to plot - with trigger "reported", so the miss is kept as
+                a case for the learned model."""
+                nonlocal last_trig
+                last_trig = time.time() - t_audio0   # mute a late sound of that shot
+                if score_now("reported missed by the shooter", trigger="reported"):
+                    w["cand"] = None
+
+            def take_plotted(spots):
+                """Shots the shooter plotted by hand (the engine never scored
+                them): count them on this card (shot k, "that's 10", the overlap
+                check) and in the match, then take a baseline WITH the plotted hole,
+                so the next shot isn't compared against a card missing it. Not if
+                another new hole is there too (a shot fired meanwhile: the camera
+                check scores it, and its after frame becomes the baseline anyway)."""
+                on_card = [(s["x_mm"], s["y_mm"]) for s in spots if s["on_card"]]
+                for s in spots:
+                    if s["match"] and ro is not None:
+                        ro.classify(s["at"], grace=2 * a.watch)   # counted, as the web app did
+                st["prior"].extend(on_card)
+                print(f"  took {len(spots)} plotted shot(s): {len(st['prior'])} on this card"
+                      + (f", match shot count {ro.match_number}" if ro is not None else ""),
+                      flush=True)
+                if not on_card or st.get("paused") or st["dirty"] or st.get("tf_b") is None:
+                    return
+                frame = cam.grab(1)
+                tf_now, info = locate_info(frame)
+                if tf_now is None or not _fit_ok(info) or not _same_view(tf_now, st["tf_b"]):
+                    print("  (plotted: no good fit on this frame - baseline kept)", flush=True)
+                    return
+                if _scene_moving(st["before"], st["tf_b"], frame, tf_now, spec):
+                    print("  (plotted: the view is moving - baseline kept)", flush=True)
+                    return
+                pos = new_hole(frame, tf_now)
+                if pos is not None and all(np.hypot(pos[0] - x, pos[1] - y) > 3 for x, y in on_card):
+                    print(f"  (plotted: another new hole at ({pos[0]:+.1f}, {pos[1]:+.1f}) mm - "
+                          "baseline kept for the camera check)", flush=True)
+                    return
+                tf_now.fit_info = info
+                st["before"], st["tf_b"] = frame, tf_now
+                w["cand"], w["last"], w["still"] = None, None, 0
+                print("  -- new baseline with the plotted hole in it --\n", flush=True)
+
             while True:
                 try:
                     blk = q.get(timeout=0.2)
@@ -1992,6 +2047,28 @@ def _shot_auto(a, spec):
                               f"{len(st['prior'])} on this card"
                               + (f", match shot count {ro.match_number}" if ro is not None else ""),
                               flush=True)
+                # shots plotted by hand in the web app: count them, and a
+                # baseline with their holes in it
+                spots = []
+                while not plotted.empty():
+                    spots += plotted.get_nowait()
+                if spots:
+                    try:
+                        take_plotted(spots)
+                    except CameraLost:
+                        camera_lost()
+                # "Missed shot" pressed on the range screen
+                presses = 0
+                while not reported.empty():
+                    reported.get_nowait()
+                    presses += 1
+                if presses and st.get("paused"):
+                    print("  missed shot reported while paused - ignored", flush=True)
+                elif presses:
+                    try:
+                        report_missed()
+                    except CameraLost:
+                        camera_lost()
                 # sounds the browser heard, timed on this clock (liveview.py)
                 heard = []
                 while not ext.empty():

@@ -97,6 +97,12 @@ RSpec.describe "Engine events API" do
     expect(shot.after_image).to be_attached
   end
 
+  it "keeps a hole the shooter reported missed (Missed shot) for plotting" do
+    post_event("unscored", { reason: "the scorer missed it (you reported it)", trigger: "reported" }, files: { after_image: png })
+    expect(response).to have_http_status(:created)
+    expect(Shot.last).to have_attributes(status: "unscored", trigger: "reported", found_by: "reported")
+  end
+
   it "rejects an unknown event type" do
     post_event("explode")
     expect(response).to have_http_status(:unprocessable_entity)

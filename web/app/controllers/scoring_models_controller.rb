@@ -12,5 +12,8 @@ class ScoringModelsController < ApplicationController
     # the shots it is about, the user's own only
     ids = (@summary&.dig("head_to_head", "shots") || []).map { it["shot_id"] }
     @own_shots = Shot.joins(card: :practice_session).where(practice_sessions: { user_id: Current.user.id }, id: ids).pluck(:id).to_set
+    # "Missed shot" presses: holes the scorer didn't score on its own
+    @missed = Shot.joins(card: :practice_session).where(practice_sessions: { user_id: Current.user.id }, trigger: "reported")
+                  .includes(card: :practice_session).order(fired_at: :desc).to_a
   end
 end

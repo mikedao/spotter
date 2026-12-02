@@ -40,6 +40,7 @@ class ShotsController < ApplicationController
     ShotPinpoint.new(@shot).call(params.require(:px), params.require(:py))
     session = @shot.practice_session.reload
     if session.live?
+      EngineRunner.plotted!(session, @shot)   # the engine counts it and takes it into its baseline
       LiveBroadcast.new(session).call
       PersonalityAnnouncer.for(@shot.practice_session)&.shot!(@shot) || Announcement.for_shot(@shot).deliver!
       Commentary.after_event(session, type: "shot", record: @shot)

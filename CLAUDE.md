@@ -160,7 +160,7 @@ brew install python@3.13 && voice/setup.sh
 #  voice/.venv/bin/python voice/speak.py piece --voice af_heart --speed 0.8 "ready"   # CompetitiveShooter.org's training cues (its bin/export-voice-cues): another speed is cached apart, as <slug>@0.8.wav
 
 # web: Ruby 4.0.9 (rbenv; web/.ruby-version), SQLite
-cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 446 examples, 0 failures (2026-11-30)
+cd ../web && bundle install && bin/rails db:prepare && bundle exec rspec   # 462 examples, 0 failures (2026-12-01)
 bin/rails spotter:tls                            # https for the laptop's mic (trust storage/tls/spotter-ca.pem there)
 bin/dev                                          # http://localhost:3000 (+ https :3443), sign up (username + PIN)
 ```
@@ -485,8 +485,29 @@ from there). The user commits; don't commit unless asked.
   you" (badge; the shot page says "Placed by you, by hand"). Fine-tune with the
   usual call circle. Verified: a round trip on real shot 044 came back within
   0.001 mm; a real-Chrome tap on its picture scored 6.5 like the engine (0.1 mm,
-  click precision on the downsized picture). Not built: adding a shot the system
-  never saw at all (no capture).
+  click precision on the downsized picture).
+  **"Missed shot" (2026-12-01, the shooter: no more clapping to make a capture):** a
+  button in the live latest-shot panel (in the chips' row: the panel is no taller)
+  -> `MissedShotsController#create` -> `EngineRunner.report_missed!` -> the live
+  view's `POST /missed` -> the engine's `score_now(trigger="reported")`: the rules
+  score the hole if they can see it once asked, else an unscored capture "the scorer
+  missed it (you reported it)". The plot dialog waits for it (`frame_poll_controller.js`
+  asks `#show` again every 0.7 s, up to 20 s - no Puma thread held while the engine
+  reports) and opens the capture to tap, or shows "Found it". Shot `trigger
+  "reported"` (`found_by` "reported"); the Scoring model page lists them ("Holes the
+  scorer missed"), mleval counts them, the export marks `reported_missed`.
+  EVERY shot plotted by hand now (1) counts as the shooter's CALL at once (`call_ring`
+  = as placed, `called_at`), so it reaches the training set without a review, exported
+  as "tapped" at the plotted spot (`TrainingExport#plotted_tap`); (2) is told to a live
+  engine (`EngineRunner.plotted!` -> `POST /plotted`): it joins the card's holes ("shot
+  N", "that's 10", the overlap check) and the match count, and the engine takes a
+  baseline WITH the hole - unless another new hole is there too (kept for the camera
+  check). Before this the engine never knew a plotted shot: its count ran one behind,
+  and the final check could score the plotted hole again. A plotted 10th shot is
+  announced "that's 10. new card please" (`Announcement.for_shot`). Verified with the
+  real engine on the demo card (scratchpad script): no hole -> unscored "reported";
+  044 shown -> scored 6.5 once asked; 045 plotted -> new baseline, nothing found after.
+  Not built: adding a shot the system never saw at all (no capture).
   MID-SESSION (the shooter: "it says not scored - can I simply plot a shot?"): the
   live range screen's latest panel shows "Shot not scored - Plot it ->" (and
   "Not scored" rows in the list link the same way); it loads the capture into a

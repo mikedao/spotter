@@ -1,0 +1,6 @@
+<%# The engine found the hole once asked: scored and announced as usual. The dialog
+    shows it for a moment and closes itself (data-plot-done). %>
+<%= render layout: "missed_shots/panel", locals: { title: "Found it", attrs: { data: { plot_done: true } } } do %>
+  <p class="text-lg font-semibold">Scored <%= format("%.1f", @shot.decimal_score) %> · ring <%= @shot.ring %> · <%= @shot.direction %></p>
+  <p class="text-sm text-gray-600 dark:text-gray-300">Card <%= @shot.card.number %>, shot <%= @shot.number %>.</p>
+<% end %>

@@ -201,6 +201,27 @@ class EngineRunner
       list.empty? || post_to_engine(session, "/forget", { shots: list })
     end
 
+    # "Missed shot" (the range screen): the scorer missed a hole, so the engine
+    # looks at the card now; what it finds is scored, what it can't comes back as
+    # an unscored capture (trigger "reported") to plot. False when the engine
+    # can't take it (not running, or too old to know /missed).
+    def report_missed!(session)
+      return false unless session.live? && session.stream_port && understands?(session, "report a missed shot: POST /missed")
+
+      post_to_engine(session, "/missed", {})
+    end
+
+    # A shot just PLOTTED by hand in a live session: the engine never scored it, so
+    # without this its "shot N" ran one behind, "that's 10" came a shot late and
+    # the overlap check didn't know the hole. It also takes a baseline with the hole.
+    def plotted!(session, shot)
+      return false unless session.live? && session.stream_port && understands?(session, "plotted shots: POST /plotted")
+
+      post_to_engine(session, "/plotted", { shots: [ { x_mm: shot.x_mm, y_mm: shot.y_mm, at: shot.fired_at.to_f,
+                                                       on_card: shot.card_id == session.current_card&.id,
+                                                       match: shot.match_number.present? } ] })
+    end
+
     # = Ctrl+C: the engine makes a final check, then ends the session. The header
     # says "Stopping…" meanwhile, live (LiveBroadcast), until session_ended.
     def stop!(session)

@@ -87,14 +87,23 @@ class TrainingExport
     # Shooters tap mostly when the rules look off, so tapped shots alone overstate
     # the rules' position error.
     def call_kind(shot)
-      if shot.call_x_mm && shot.call_y_mm then "tapped"
+      if (shot.call_x_mm && shot.call_y_mm) || plotted_tap(shot) then "tapped"
       elsif shot.call_ring.nil? || shot.call_ring == shot.ring then "accepted"
       else "ring_only"
       end
     end
 
+    # A shot PLOTTED by hand with no call of its own position: where the shooter
+    # tapped IS the hole (the proposal columns hold the tap), so it is a tapped label.
+    # The holes the scorer missed ("Missed shot", trigger "reported") come this way.
+    def plotted_tap(shot)
+      [ shot.x_mm, shot.y_mm ] if shot.pinpointed? && shot.x_mm && shot.y_mm && !(shot.call_x_mm && shot.call_y_mm) &&
+                                  (shot.call_ring.nil? || shot.call_ring == shot.ring)
+    end
+
     def label_for(shot, images)
       session = shot.card.practice_session
+      tap = plotted_tap(shot)
       {
         "shot_id" => shot.id,
         "session_id" => session.id,
@@ -110,6 +119,9 @@ class TrainingExport
         # Scored by hand from an unscored capture: the "proposal" is the shooter's
         # own tap, not the rules', so it says nothing about the rules.
         "pinpointed" => shot.pinpointed?,
+        # The shooter pressed "Missed shot": the rules didn't score this hole on
+        # their own (plotted by hand, or found only once asked).
+        "reported_missed" => shot.reported_missed?,
         "proposal" => {
           "x_mm" => shot.x_mm, "y_mm" => shot.y_mm, "r_mm" => shot.r_mm,
           "decimal" => shot.decimal_score&.to_f, "ring" => shot.ring, "inner_ten" => shot.inner_ten,
@@ -119,7 +131,7 @@ class TrainingExport
         "call" => {
           "kind" => call_kind(shot),
           "ring" => shot.call_ring, "decimal" => shot.call_decimal&.to_f,
-          "x_mm" => shot.call_x_mm, "y_mm" => shot.call_y_mm,
+          "x_mm" => shot.call_x_mm || tap&.first, "y_mm" => shot.call_y_mm || tap&.last,
           "note" => shot.call_note, "called_at" => shot.called_at.utc.iso8601(3)
         },
         "estimates" => shot.estimates || {},
