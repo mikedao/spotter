@@ -765,6 +765,9 @@ from there). The user commits; don't commit unless asked.
   instructions in small type, the send status under "more"), not above the grid - above it, it pushed the
   target's bottom off the window (the target is sized `100svh - 7.5rem`, the header only). The card's numbers are
   `CardStatsComponent compact: true` (five to a row, small labels); the card page keeps the full one.
+  The latest-shot panel shows the card's "Total · Avg" under "shot N · direction" (`LivePanelComponent#card_totals`;
+  beside the big score, so no extra height - in the chips' row it wrapped at ~7 shots and pushed the camera off a
+  1322x729 screen; hidden `tall:`, where it pushed the panel off an upright iPad's first screen).
 - **The range screen's header NEVER MOVES** (2026-11-19, the shooter on the iPad in a
   match: buttons staggered over two rows, jumping with each status). Title + pill
   left (truncate, the title first); ONE toolbar right: Pause / Re-find / Stop
