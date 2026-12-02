@@ -59,6 +59,26 @@ RSpec.describe "Scoring a capture by hand" do
     expect(later.reload.match_number).to eq(3)
   end
 
+  it "is a sighter when plotted first in a match, with no other shot scored yet" do
+    session.update!(course: "match")
+    shot = capture(session.started_at + 1.minute)
+    with_engine { post pinpoint_shot_path(shot), params: { px: "1", py: "1" } }
+    expect(shot.reload).to have_attributes(stage: "sighter", match_number: nil, series: nil)
+  end
+
+  it "goes by the range officer's clock: a sighter before the match window opened, a match shot after" do
+    t = session.started_at
+    session.update!(course: "match", match_from: t + 10.minutes)
+    create(:shot, card:, number: 1, stage: "sighter", fired_at: t + 1.minute)
+    early, late = capture(t + 9.minutes), capture(t + 11.minutes)
+    with_engine do
+      post pinpoint_shot_path(early), params: { px: "1", py: "1" }
+      post pinpoint_shot_path(late), params: { px: "1", py: "1" }
+    end
+    expect(early.reload).to have_attributes(stage: "sighter", match_number: nil)
+    expect(late.reload).to have_attributes(stage: "match", match_number: 1, series: 1)   # its neighbour was a sighter
+  end
+
   it "says so when the engine can't find the target in the picture" do
     shot = capture(session.started_at + 1.minute)
     allow(ShotPinpoint).to receive(:new).and_return(instance_double(ShotPinpoint, call: nil).tap { |d|

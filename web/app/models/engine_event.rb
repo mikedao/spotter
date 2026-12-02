@@ -63,9 +63,13 @@ class EngineEvent
 
     def apply_session_ended(session) = session.tap { it.update!(status: "ended", ended_at: at) }
 
-    # The range officer's latest call, for the range screen's clock.
+    # The range officer's latest call, for the range screen's clock - and, once,
+    # when the first match window opened: a shot plotted by hand before it is a
+    # sighter (Shot#score_by_hand!).
     def apply_course(session)
-      session.update!(course_state: data.slice("phase", "label", "ends_at", "stage", "shots", "skippable"))
+      first_match = data["phase"] == "window" && data["stage"] == "match" && session.match_from.nil?
+      session.update!(course_state: data.slice("phase", "label", "ends_at", "stage", "shots", "skippable"),
+                      **(first_match ? { match_from: at } : {}))
       session
     end
 

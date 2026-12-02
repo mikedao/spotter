@@ -147,6 +147,15 @@ RSpec.describe "Engine events API" do
   context "in a match" do
     before { session.update!(course: "match", status: "ready") }
 
+    it "remembers when the first match window opened, for shots plotted by hand" do
+      post_event("course", { phase: "window", label: "Sighting", stage: "sighting" }, at: "2026-11-11T15:31:00Z")
+      post_event("course", { phase: "pause", label: "Wait" }, at: "2026-11-11T15:46:00Z")
+      expect(session.reload.match_from).to be_nil
+      post_event("course", { phase: "window", label: "Match", stage: "match" }, at: "2026-11-11T15:46:30Z")
+      post_event("course", { phase: "window", label: "Match", stage: "match" }, at: "2026-11-11T17:00:00Z")
+      expect(session.reload.match_from).to eq(Time.utc(2026, 11, 11, 15, 46, 30))
+    end
+
     it "shows the range officer's clock, sighters, out-of-time zeros and the match total" do
       post_event("course", { phase: "window", label: "Sighting", stage: "sighting", skippable: true,
                              ends_at: "2026-11-11T15:46:00Z" })

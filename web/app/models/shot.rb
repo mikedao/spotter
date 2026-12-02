@@ -111,9 +111,9 @@ class Shot < ApplicationRecord
   # A capture the engine could not score, scored by the shooter: they tapped the
   # hole on its picture and the engine turned the tap into target mm
   # (ShotPinpoint). It becomes a scored shot in its place in firing order - the
-  # shots after it on the card move down a number, and in a match or final it
-  # joins the stage of the shot before it (sighter or match), renumbering the
-  # competition shots after it. Marked pinpointed_at: placed by the shooter.
+  # shots after it on the card move down a number, and in a match or final it is
+  # a sighter or a match shot by the range officer's clock (course_place),
+  # renumbering the competition shots after it. Marked pinpointed_at: placed by the shooter.
   def score_by_hand!(x_mm:, y_mm:, closeup:, closeups: {})
     raise ArgumentError, "already scored" if scored?
 
@@ -143,15 +143,19 @@ class Shot < ApplicationRecord
       SiteSessionSender.later(session) if session
     end
 
-    # In a match or final: the stage of the scored shot before it (or after it,
-    # for the first), and if a competition shot, the next number - the ones after
-    # it move up one, a match's series recounted.
+    # In a match or final: by the range officer's clock, a sighter until the first
+    # match window opened (the engine's rule), a match shot from then on; and if a
+    # competition shot, the next number - the ones after it move up one, a match's
+    # series recounted. A session from before that time was recorded goes by the
+    # scored shot before it (or after it, for the first), else a sighter.
     def course_place(session)
       return {} unless session.course
 
       scored = session.shots.where(status: "scored").where.not(id:).order(:fired_at)
       neighbour = scored.where(fired_at: ...fired_at).last || scored.where("fired_at > ?", fired_at).first
-      stage = neighbour&.stage || "match"
+      stage = if session.match_from then fired_at >= session.match_from ? "match" : "sighter"
+              else neighbour&.stage || "sighter"
+              end
       return { stage: } unless stage == "match"
 
       n = (scored.where(fired_at: ...fired_at).maximum(:match_number) || 0) + 1
