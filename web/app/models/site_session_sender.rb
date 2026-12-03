@@ -51,7 +51,8 @@ class SiteSessionSender
     return false unless self.class.sendable?(session, restore: force)
 
     body = payload
-    return true if body[:cards].empty?   # nothing scored yet: the site refuses an empty send
+    # Nothing scored yet, or only sighters: the site refuses a send without a record shot.
+    return true if body[:cards].none? { |card| card[:shots].any? { !it[:sighter] } }
 
     digest = Digest::SHA256.hexdigest(body.except(:restore).to_json)
     return true if !force && digest == session.site_sent_digest && session.site_send_error.nil?
@@ -69,13 +70,15 @@ class SiteSessionSender
     false
   end
 
-  # The session as the site's POST /api/v1/air_sessions takes it: each card's competition shots
-  # in the order fired (sighters and unscored captures left out), as the shooter called them
-  # (Shot#final_*), positions in mm from the centre with y flipped to DOWN (Spotter's y is up). A
-  # shot out of time is a "0", flagged, at its place.
+  # The session as the site's POST /api/v1/air_sessions takes it: each card's scored shots in the
+  # order fired (unscored captures left out), as the shooter called them (Shot#final_*), positions
+  # in mm from the centre with y flipped to DOWN (Spotter's y is up). A shot out of time is a "0",
+  # flagged, at its place. Sighters go too since 2026-12-02, flagged `sighter: true` in their place
+  # (a coach reads the first shot of a session and of each card); the site counts them toward
+  # nothing scored, and needs that site version first, since an older one would score them.
   def payload
     info = session.course_info
-    cards = session.cards.sort_by(&:number).map { |card| card.scored_shots.reject(&:sighter?).sort_by(&:fired_at) }
+    cards = session.cards.sort_by(&:number).map { |card| card.scored_shots.sort_by(&:fired_at) }
     {
       session_id: session.engine_session_id.to_s, target: session.target, name: info&.name || "Practice",
       started_at: session.started_at.utc.iso8601, shooting_seconds: session.shooting_seconds.round,
@@ -101,7 +104,9 @@ class SiteSessionSender
         json[:x_mm] = shot.final_x_mm.round(2)
         json[:y_mm] = (-shot.final_y_mm).round(2)
       end
-      json[:series] = shot.series if course && shot.series
+      if shot.sighter? then json[:sighter] = true
+      elsif course && shot.series then json[:series] = shot.series
+      end
       json.compact
     end
 end

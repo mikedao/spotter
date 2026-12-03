@@ -38,7 +38,7 @@ module SitePlanHelpers
 
       sent << body
       answer = { "id" => "Ab3kQ9xz", "url" => "https://competitiveshooter.org/air_sessions/Ab3kQ9xz",
-                 "share_url" => "https://competitiveshooter.org/air_sessions/Ab3kQ9xz/share", "shots" => body[:cards].sum { it[:shots].size } }
+                 "share_url" => "https://competitiveshooter.org/air_sessions/Ab3kQ9xz/share", "shots" => body[:cards].sum { |c| c[:shots].count { !it[:sighter] } } }
       if body[:block_id]
         answer["block"] = { "id" => body[:block_id], "recorded" => { "source" => "spotter", "shots" => answer["shots"] } }.merge(block)
       end

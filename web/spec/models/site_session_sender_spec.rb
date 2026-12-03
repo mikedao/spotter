@@ -10,14 +10,14 @@ RSpec.describe SiteSessionSender do
 
   def linked! = session.update_columns(site_block_id: block.id, site_block: block.stored)
 
-  it "sends the session whole: each card's shots as called, in firing order, y down, sighters and unscored captures left out" do
+  it "sends the session whole: each card's shots as called, in firing order, y down, sighters flagged in their place, unscored captures left out" do
     linked!
     gun = create(:gun, user:, name: "FWB")
     pellet = create(:pellet, user:, name: "RWS Meisterkugeln", lot: "1234")
     session.update!(gun:, pellet:)
     late = create(:shot, card:, ring: 9, decimal_score: 9.4, x_mm: 3.0, y_mm: 4.0, fired_at: Time.zone.parse("2026-11-11 15:40"))
     create(:shot, card:, ring: 10, inner_ten: true, decimal_score: 10.6, x_mm: 0.5, y_mm: -0.2, fired_at: Time.zone.parse("2026-11-11 15:35:00.347"))
-    create(:shot, card:, stage: "sighter", fired_at: Time.zone.parse("2026-11-11 15:32"))
+    create(:shot, card:, stage: "sighter", ring: 9, decimal_score: 9.2, x_mm: -6.0, y_mm: 7.5, series: 1, fired_at: Time.zone.parse("2026-11-11 15:32"))
     create(:shot, card:, status: "unscored", ring: nil, fired_at: Time.zone.parse("2026-11-11 15:33"))
     create(:shot, card: create(:card, practice_session: session), ring: 8, decimal_score: 8.1, x_mm: -9.0, y_mm: 9.0, fired_at: Time.zone.parse("2026-11-11 15:45"))
     late.update_columns(call_ring: 8, call_decimal: 8.7)
@@ -29,7 +29,8 @@ RSpec.describe SiteSessionSender do
                             whole_rings: true, series_size: 10, gun: "FWB", pellet: "RWS Meisterkugeln", lot: "1234", rounds_fired: 4, block_id: 813)
     expect(body).not_to have_key(:restore)
     expect(body[:cards]).to eq([
-      { shots: [ { value: "X", decimal: 10.6, at: "2026-11-11T20:35:00.347Z", x_mm: 0.5, y_mm: 0.2 },
+      { shots: [ { value: "9", decimal: 9.2, at: "2026-11-11T20:32:00.000Z", x_mm: -6.0, y_mm: -7.5, sighter: true },
+                 { value: "X", decimal: 10.6, at: "2026-11-11T20:35:00.347Z", x_mm: 0.5, y_mm: 0.2 },
                  { value: "8", decimal: 8.7, at: "2026-11-11T20:40:00.000Z", x_mm: 3.0, y_mm: -4.0 } ] },
       { shots: [ { value: "8", decimal: 8.1, at: "2026-11-11T20:45:00.000Z", x_mm: -9.0, y_mm: -9.0 } ] }
     ])
@@ -47,9 +48,13 @@ RSpec.describe SiteSessionSender do
     expect(sent.sole[:name]).to eq("Match")
   end
 
-  it "skips a send with nothing new, unless asked again, and sends nothing for a session with no shots" do
+  it "skips a send with nothing new, unless asked again, and sends nothing for a session with no shots or only sighters" do
     linked!
     described_class.new(session).call
+    expect(sent).to be_empty
+
+    create(:shot, card:, stage: "sighter")
+    expect(described_class.new(session.reload).call).to be(true)
     expect(sent).to be_empty
 
     create(:shot, card:)
